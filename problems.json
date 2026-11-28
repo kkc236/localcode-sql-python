@@ -1,0 +1,765 @@
+{
+  "version": "2.0",
+  "days": [
+    {
+      "day": 1,
+      "title": "SQL 零基础起跑：单表查询四件套",
+      "subtitle": "SELECT / FROM / WHERE / ORDER BY / LIMIT 与执行顺序",
+      "summary": "从 Excel 直觉出发，写出人生第一批标准 SQL 查询，避开引号、NULL 与别名顺序陷阱。",
+      "ppt_file": "Day01_SQL零基础单表查询.pptx",
+      "cache_dir": "day01"
+    },
+    {
+      "day": 2,
+      "title": "SQL 聚合统计与分组 + 复杂度直觉",
+      "subtitle": "COUNT / SUM / AVG / GROUP BY / HAVING 与 O(n) 计数",
+      "summary": "把明细流水折叠为业务汇总报表，彻底分清 WHERE 与 HAVING，并建立 Python 复杂度直觉。",
+      "ppt_file": "Day02_SQL分组聚合与复杂度.pptx",
+      "cache_dir": "day02"
+    },
+    {
+      "day": 3,
+      "title": "SQL 多表连接 (JOIN) + Python 哈希表降维",
+      "subtitle": "INNER / LEFT JOIN、ON vs WHERE 陷阱与 dict/set O(n) 降维",
+      "summary": "掌握多表拼接与反查 IS NULL 技巧，并用哈希表将嵌套循环 O(n^2) 降维到 O(n)。",
+      "ppt_file": "Day03_SQL多表连接与哈希表.pptx",
+      "cache_dir": "day03"
+    },
+    {
+      "day": 4,
+      "title": "SQL 条件聚合与 CTE + Python 前缀和",
+      "subtitle": "CASE WHEN 行转列、WITH CTE 流水线与前缀和思维",
+      "summary": "用 CASE WHEN 一行输出多列指标、用 CTE 告别套娃子查询，并掌握前缀和+哈希模板。",
+      "ppt_file": "Day04_SQL条件聚合CTE与前缀和.pptx",
+      "cache_dir": "day04"
+    },
+    {
+      "day": 5,
+      "title": "SQL 窗口函数（上）Top-N + Python 堆",
+      "subtitle": "ROW_NUMBER / RANK / DENSE_RANK 与 heapq 小根堆 Top-K",
+      "summary": "攻克 SQL 面试出现率第一名的分组 Top-N 模板，并联动 Python heapq 海量 Top-K 思维。",
+      "ppt_file": "Day05_SQL窗口TopN与Python堆.pptx",
+      "cache_dir": "day05"
+    },
+    {
+      "day": 6,
+      "title": "SQL 偏移与滚动窗口 + Python 滑窗与双指针",
+      "subtitle": "LAG / LEAD 复购间隔、ROWS BETWEEN 滚动均值与 O(n) 滑窗",
+      "summary": "计算复购周期、历史累计与滚动指标，同步掌握滑动窗口与对撞双指针通用模板。",
+      "ppt_file": "Day06_SQL滚动窗口与滑窗双指针.pptx",
+      "cache_dir": "day06"
+    },
+    {
+      "day": 7,
+      "title": "SQL 连续登录与留存率 + Python 栈与单调栈",
+      "subtitle": "日期减序号锚点法、次日留存口径与单调栈 O(n) 模板",
+      "summary": "拿下大厂高频业务大题「连续登录」与「留存率」，并吃透括号匹配与单调栈模板。",
+      "ppt_file": "Day07_SQL连登留存与单调栈.pptx",
+      "cache_dir": "day07"
+    },
+    {
+      "day": 8,
+      "title": "SQL 同时在线峰值 + 贪心、扫描线与二分",
+      "subtitle": "事件流 +1/-1 峰值、合并区间、会议室 II 与闭区间二分模板",
+      "summary": "用「排序 + 累加」彻底听懂扫描线与贪心区间合并，背熟永不死循环的二分查找模板。",
+      "ppt_file": "Day08_SQL峰值与贪心扫描线二分.pptx",
+      "cache_dir": "day08"
+    },
+    {
+      "day": 9,
+      "title": "SQL 索引调优与数仓分层 + 图搜索与拓扑排序",
+      "subtitle": "B+Tree 最左前缀、ODS-ADS 四层宽表、网格 DFS 与 DAG 调度",
+      "summary": "补齐索引调优与数仓分层工程视野，掌握网格 DFS 岛屿计数与数仓任务拓扑排序。",
+      "ppt_file": "Day09_SQL调优数仓与图拓扑排序.pptx",
+      "cache_dir": "day09"
+    },
+    {
+      "day": 10,
+      "title": "动态规划五步法 + RFM 综合建模与冲刺",
+      "subtitle": "线性 DP、完全背包、RFM 用户分层与实习面试 Checklist",
+      "summary": "10 天收官：用五步法拿下经典动态规划，独立完成 RFM 分层压轴 SQL，准备冲刺 Offer。",
+      "ppt_file": "Day10_动态规划与实习综合冲刺.pptx",
+      "cache_dir": "day10"
+    }
+  ],
+  "shared_datasets": {
+    "ecommerce_core": [
+      {
+        "name": "users",
+        "label": "users（用户表）",
+        "ddl": "CREATE TABLE users (user_id TEXT PRIMARY KEY, user_name TEXT NOT NULL, city TEXT NOT NULL, register_date TEXT NOT NULL);",
+        "columns": ["user_id", "user_name", "city", "register_date"],
+        "rows": [
+          ["U01", "小明", "上海", "2026-01-10"],
+          ["U02", "小红", "北京", "2026-01-12"],
+          ["U03", "小刚", "上海", "2026-02-01"],
+          ["U04", "小丽", "深圳", "2026-02-15"],
+          ["U05", "小华", "北京", "2026-03-01"]
+        ]
+      },
+      {
+        "name": "orders",
+        "label": "orders（订单表）",
+        "ddl": "CREATE TABLE orders (order_id INTEGER PRIMARY KEY, user_id TEXT NOT NULL, category TEXT NOT NULL, amount REAL NOT NULL, status TEXT NOT NULL, order_date TEXT NOT NULL);",
+        "columns": ["order_id", "user_id", "category", "amount", "status", "order_date"],
+        "rows": [
+          [101, "U01", "数码", 800, "paid", "2026-02-15"],
+          [102, "U02", "服饰", 350, "paid", "2026-03-05"],
+          [103, "U01", "服饰", 220, "paid", "2026-03-10"],
+          [104, "U03", "食品", 120, "cancelled", "2026-03-12"],
+          [105, "U02", "数码", 1500, "paid", "2026-03-18"],
+          [106, "U01", "食品", 60, "paid", "2026-03-20"],
+          [107, "U04", "服饰", 480, "paid", "2026-03-25"],
+          [108, "U03", "数码", 990, "paid", "2026-04-02"]
+        ]
+      }
+    ],
+    "logins": [
+      {
+        "name": "user_logins",
+        "label": "user_logins（登录日志表）",
+        "ddl": "CREATE TABLE user_logins (login_id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, login_date TEXT NOT NULL);",
+        "columns": ["login_id", "user_id", "login_date"],
+        "rows": [
+          [1, "U01", "2026-03-01"],
+          [2, "U01", "2026-03-01"],
+          [3, "U01", "2026-03-02"],
+          [4, "U01", "2026-03-03"],
+          [5, "U01", "2026-03-06"],
+          [6, "U01", "2026-03-07"],
+          [7, "U02", "2026-03-01"],
+          [8, "U02", "2026-03-02"],
+          [9, "U02", "2026-03-04"],
+          [10, "U03", "2026-03-01"],
+          [11, "U03", "2026-03-05"],
+          [12, "U04", "2026-03-02"],
+          [13, "U04", "2026-03-03"],
+          [14, "U04", "2026-03-04"],
+          [15, "U04", "2026-03-05"]
+        ]
+      }
+    ],
+    "live_room": [
+      {
+        "name": "live_room_logs",
+        "label": "live_room_logs（直播间进出日志）",
+        "ddl": "CREATE TABLE live_room_logs (log_id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL, enter_time TEXT NOT NULL, leave_time TEXT NOT NULL);",
+        "columns": ["log_id", "user_id", "enter_time", "leave_time"],
+        "rows": [
+          [1, "U01", "2026-03-10 20:00:00", "2026-03-10 20:30:00"],
+          [2, "U02", "2026-03-10 20:05:00", "2026-03-10 20:20:00"],
+          [3, "U03", "2026-03-10 20:10:00", "2026-03-10 20:40:00"],
+          [4, "U04", "2026-03-10 20:15:00", "2026-03-10 20:25:00"],
+          [5, "U05", "2026-03-10 20:30:00", "2026-03-10 20:50:00"]
+        ]
+      }
+    ]
+  },
+  "problems": [
+    {
+      "id": "d01-sql-1",
+      "day": 1,
+      "type": "sql",
+      "difficulty": "入门",
+      "title": "筛选目标城市用户",
+      "description": "从 `users` 表中，查出所有所在城市是「上海」或「北京」的用户。\n\n**输出要求**：\n- 只显示 `user_name` 和 `register_date` 两列\n- 按 `register_date` 从早到晚（升序）排列",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT \nFROM users\nWHERE \nORDER BY ;",
+      "hint": "使用 `city IN ('上海', '北京')`，排序用 `ORDER BY register_date ASC`。",
+      "solution": "SELECT user_name, register_date\nFROM users\nWHERE city IN ('上海', '北京')\nORDER BY register_date ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d01-sql-2",
+      "day": 1,
+      "type": "sql",
+      "difficulty": "入门",
+      "title": "寻找大客户的最高一笔单",
+      "description": "从 `orders` 表中，查出用户 `'U01'` 的所有**已支付（`status = 'paid'`）**订单，按金额从高到低排序，只取出金额最高的那 **1** 笔。\n\n**输出要求**：显示全部列。",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT *\nFROM orders\nWHERE \nORDER BY \nLIMIT ;",
+      "hint": "用 `AND` 组合 `user_id = 'U01' AND status = 'paid'`，配合 `ORDER BY amount DESC LIMIT 1`。",
+      "solution": "SELECT *\nFROM orders\nWHERE user_id = 'U01'\n  AND status = 'paid'\nORDER BY amount DESC\nLIMIT 1;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d01-sql-3",
+      "day": 1,
+      "type": "sql",
+      "difficulty": "入门",
+      "title": "计算 9 折后金额并筛选（执行顺序）",
+      "description": "从 `orders` 表中，查出所有已支付订单的 `order_id`、原价 `amount` 及 9 折后价格（别名为 `discounted_price`，即 `amount * 0.9`）。\n\n**输出要求**：\n- 只保留 **9 折后价格 >= 400** 的订单\n- 按折后价从高到低排序\n- 第 3 列列名须命名为 `discounted_price`",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT\n    order_id,\n    amount,\n    amount * 0.9 AS discounted_price\nFROM orders\nWHERE \nORDER BY ;",
+      "hint": "`WHERE` 先于 `SELECT` 执行，所以 `WHERE` 里必须写原始表达式 `amount * 0.9 >= 400`；`ORDER BY` 在 `SELECT` 后执行，可写 `discounted_price DESC`。",
+      "solution": "SELECT\n    order_id,\n    amount,\n    amount * 0.9 AS discounted_price\nFROM orders\nWHERE status = 'paid'\n  AND amount * 0.9 >= 400\nORDER BY discounted_price DESC;",
+      "order_sensitive": true,
+      "check_column_names": true
+    },
+
+    {
+      "id": "d02-sql-1",
+      "day": 2,
+      "type": "sql",
+      "difficulty": "入门",
+      "title": "按商品类目统计销售业绩",
+      "description": "统计 `orders` 表中**每个商品类目（`category`）**的已支付订单业绩。\n\n**输出要求**：\n- 输出 4 列：`category`、订单数 `order_cnt`、总销售额 `total_sales`、最高单笔金额 `max_amount`\n- 仅统计 `status = 'paid'` 的订单\n- 按总销售额从高到低排序",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT\n    category,\n    COUNT(*) AS order_cnt,\n    SUM(amount) AS total_sales,\n    MAX(amount) AS max_amount\nFROM orders\n;",
+      "hint": "先 `WHERE status = 'paid'` 筛掉取消单，再 `GROUP BY category`，最后 `ORDER BY total_sales DESC`。",
+      "solution": "SELECT\n    category,\n    COUNT(*) AS order_cnt,\n    SUM(amount) AS total_sales,\n    MAX(amount) AS max_amount\nFROM orders\nWHERE status = 'paid'\nGROUP BY category\nORDER BY total_sales DESC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d02-sql-2",
+      "day": 2,
+      "type": "sql",
+      "difficulty": "入门",
+      "title": "找出高价值大客户（HAVING 过滤）",
+      "description": "统计每个用户的已支付订单数与总消费额，**只保留总消费额 > 1000 的用户**。\n\n**输出要求**：\n- 输出 3 列：`user_id`, `order_cnt`, `total_amount`\n- 按 `total_amount` 降序排列",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT\n    user_id,\n    COUNT(*) AS order_cnt,\n    SUM(amount) AS total_amount\nFROM orders\n;",
+      "hint": "`WHERE status = 'paid'` 放在 `GROUP BY user_id` 前，`HAVING SUM(amount) > 1000` 放在 `GROUP BY` 后。",
+      "solution": "SELECT\n    user_id,\n    COUNT(*) AS order_cnt,\n    SUM(amount) AS total_amount\nFROM orders\nWHERE status = 'paid'\nGROUP BY user_id\nHAVING SUM(amount) > 1000\nORDER BY total_amount DESC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d02-sql-3",
+      "day": 2,
+      "type": "sql",
+      "difficulty": "入门",
+      "title": "找出高复购用户及其平均客单价",
+      "description": "找出在 `orders` 表中**已支付订单数 >= 2 笔**的用户，计算其已支付订单数与平均客单价（保留 2 位小数）。\n\n**输出要求**：\n- 输出 3 列：`user_id`, `order_cnt`, `avg_amount`\n- 按 `avg_amount` 降序排列",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT\n    user_id,\n    COUNT(*) AS order_cnt,\n    ROUND(AVG(amount), 2) AS avg_amount\nFROM orders\n;",
+      "hint": "使用 `WHERE status = 'paid' GROUP BY user_id HAVING COUNT(*) >= 2 ORDER BY avg_amount DESC`。",
+      "solution": "SELECT\n    user_id,\n    COUNT(*) AS order_cnt,\n    ROUND(AVG(amount), 2) AS avg_amount\nFROM orders\nWHERE status = 'paid'\nGROUP BY user_id\nHAVING COUNT(*) >= 2\nORDER BY avg_amount DESC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d02-py-1",
+      "day": 2,
+      "type": "python",
+      "difficulty": "入门",
+      "title": "多数元素（字典计数 O(n) 热身）",
+      "description": "给定一个大小为 `n` 的整数数组 `nums`，返回其中的**多数元素**（出现次数严格大于 `n // 2` 的元素，保证一定存在）。\n\n**示例**：\n- `[3, 2, 3]` → `3`\n- `[2, 2, 1, 1, 1, 2, 2]` → `2`\n\n**目标**：用 `dict` 或 `Counter` 实现 `O(n)` 计数（对应 SQL 的 `GROUP BY COUNT(*)`）。",
+      "entry_func": "majority_element",
+      "starter_code": "from collections import Counter\n\ndef majority_element(nums: list[int]) -> int:\n    pass\n",
+      "hint": "用 `counts = Counter(nums)` 一次扫描统计各数字频次，找出 `cnt > len(nums) // 2` 的数字返回。",
+      "solution": "from collections import Counter\n\ndef majority_element(nums: list[int]) -> int:\n    counts = Counter(nums)\n    half = len(nums) // 2\n    for val, cnt in counts.items():\n        if cnt > half:\n            return val\n    return -1\n",
+      "test_cases": [
+        {"args": [[3, 2, 3]], "expected": 3},
+        {"args": [[2, 2, 1, 1, 1, 2, 2]], "expected": 2},
+        {"args": [[9]], "expected": 9}
+      ]
+    },
+
+    {
+      "id": "d03-sql-1",
+      "day": 3,
+      "type": "sql",
+      "difficulty": "进阶",
+      "title": "统计所有注册用户消费（含未下单用户）",
+      "description": "查询 `users` 表中**全部注册用户**（包括从未下过单的小华 `U05`）的已支付订单数与总消费。\n\n**输出要求**：\n- 输出 4 列：`user_id`, `user_name`, `paid_cnt`, `total_amount`\n- 未下单用户的订单数与总金额均显示 `0`\n- 按 `total_amount` 降序、`user_id` 升序排列",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT\n    u.user_id,\n    u.user_name,\n    COUNT(o.order_id) AS paid_cnt,\n    COALESCE(SUM(o.amount), 0) AS total_amount\nFROM users AS u\nLEFT JOIN orders AS o\n    ON \nGROUP BY u.user_id, u.user_name\nORDER BY total_amount DESC, u.user_id ASC;",
+      "hint": "右表过滤 `o.status = 'paid'` 必须放在 `LEFT JOIN ... ON u.user_id = o.user_id AND o.status = 'paid'` 中，不能放在 `WHERE` 里！",
+      "solution": "SELECT\n    u.user_id,\n    u.user_name,\n    COUNT(o.order_id) AS paid_cnt,\n    COALESCE(SUM(o.amount), 0) AS total_amount\nFROM users AS u\nLEFT JOIN orders AS o\n    ON u.user_id = o.user_id\n   AND o.status = 'paid'\nGROUP BY u.user_id, u.user_name\nORDER BY total_amount DESC, u.user_id ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d03-sql-2",
+      "day": 3,
+      "type": "sql",
+      "difficulty": "进阶",
+      "title": "反查从未买过「数码」商品的用户",
+      "description": "找出 `users` 表中**从未支付购买过 `'数码'` 类目商品**的用户。\n\n**输出要求**：输出 `user_id, user_name`，按 `user_id` 升序排列。",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT u.user_id, u.user_name\nFROM users AS u\nLEFT JOIN orders AS o\n    ON \nWHERE \nORDER BY u.user_id ASC;",
+      "hint": "在 `ON` 里写 `u.user_id = o.user_id AND o.category = '数码' AND o.status = 'paid'`，外层写 `WHERE o.order_id IS NULL`。",
+      "solution": "SELECT u.user_id, u.user_name\nFROM users AS u\nLEFT JOIN orders AS o\n    ON u.user_id = o.user_id\n   AND o.category = '数码'\n   AND o.status = 'paid'\nWHERE o.order_id IS NULL\nORDER BY u.user_id ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d03-py-1",
+      "day": 3,
+      "type": "python",
+      "difficulty": "入门",
+      "title": "两数之和（Two Sum）",
+      "description": "给定整数列表 `nums` 和目标值 `target`，返回列表中**和等于 `target` 的两个数的下标** `[i, j]`（保证唯一解，同一元素不能重复使用）。\n\n**示例**：`nums = [2, 7, 11, 15], target = 9` → `[0, 1]`。",
+      "entry_func": "two_sum",
+      "starter_code": "def two_sum(nums: list[int], target: int) -> list[int]:\n    pass\n",
+      "hint": "用字典 `seen = {}` 记录 `{数值: 下标}`，遍历时 O(1) 检查 `target - x` 是否在 `seen` 中。",
+      "solution": "def two_sum(nums: list[int], target: int) -> list[int]:\n    seen = {}\n    for i, x in enumerate(nums):\n        need = target - x\n        if need in seen:\n            return [seen[need], i]\n        seen[x] = i\n    return []\n",
+      "test_cases": [
+        {"args": [[2, 7, 11, 15], 9], "expected": [0, 1]},
+        {"args": [[3, 2, 4], 6], "expected": [1, 2]},
+        {"args": [[3, 3], 6], "expected": [0, 1]},
+        {"args": [[-5, 1, 8, 12], 7], "expected": [0, 3]}
+      ]
+    },
+    {
+      "id": "d03-py-2",
+      "day": 3,
+      "type": "python",
+      "difficulty": "进阶",
+      "title": "字母异位词分组（Group Anagrams）",
+      "description": "给你一个字符串数组 `strs`，请你将**字母异位词**（由相同字母重新排列组成的单词）组合在一起返回（分组及组内顺序不限）。\n\n**示例**：\n- 输入：`[\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]`\n- 输出：`[[\"bat\"], [\"nat\", \"tan\"], [\"ate\", \"eat\", \"tea\"]]`",
+      "entry_func": "group_anagrams",
+      "starter_code": "from collections import defaultdict\n\ndef group_anagrams(strs: list[str]) -> list[list[str]]:\n    pass\n",
+      "hint": "把每个单词按字母排序后的结果 `\"\".join(sorted(word))` 作为字典 `buckets` 的 Key，同组异位词自动落进同一个列表！",
+      "solution": "from collections import defaultdict\n\ndef group_anagrams(strs: list[str]) -> list[list[str]]:\n    buckets = defaultdict(list)\n    for word in strs:\n        key = \"\".join(sorted(word))\n        buckets[key].append(word)\n    return list(buckets.values())\n",
+      "validator": "anagram_groups",
+      "test_cases": [
+        {"args": [["eat", "tea", "tan", "ate", "nat", "bat"]], "expected": [["bat"], ["nat", "tan"], ["ate", "eat", "tea"]]},
+        {"args": [[""]], "expected": [[""]]},
+        {"args": [["a"]], "expected": [["a"]]}
+      ]
+    },
+
+    {
+      "id": "d04-sql-1",
+      "day": 4,
+      "type": "sql",
+      "difficulty": "进阶",
+      "title": "用户订单状态透视表（CASE WHEN 条件聚合）",
+      "description": "使用 `SUM(CASE WHEN ...)` 在一行内同时汇总每个用户在 `orders` 表中的支付与取消表现。\n\n**输出要求**：\n- 输出 4 列：`user_id`, `paid_cnt`（已支付笔数）, `cancelled_cnt`（已取消笔数）, `paid_amount`（已支付总金额）\n- 按 `user_id` 升序排列",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT\n    user_id,\n    SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid_cnt\nFROM orders\nGROUP BY user_id\nORDER BY user_id ASC;",
+      "hint": "补齐另外两列：`SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END)` 与 `SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END)`。",
+      "solution": "SELECT\n    user_id,\n    SUM(CASE WHEN status = 'paid'      THEN 1 ELSE 0 END) AS paid_cnt,\n    SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled_cnt,\n    SUM(CASE WHEN status = 'paid'      THEN amount ELSE 0 END) AS paid_amount\nFROM orders\nGROUP BY user_id\nORDER BY user_id ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d04-sql-2",
+      "day": 4,
+      "type": "sql",
+      "difficulty": "进阶",
+      "title": "用 CTE 找出总消费高于站内平均值的用户",
+      "description": "使用 `WITH` CTE 分两步计算：\n1. 先算出每个有已支付订单用户的总消费 `total_amount`；\n2. 筛选出总消费**严格高于**这些用户平均总消费的名单。\n\n**输出要求**：输出 `user_id, total_amount`，按 `total_amount` 降序排列。",
+      "dataset": "ecommerce_core",
+      "starter_code": "WITH user_spend AS (\n    SELECT user_id, SUM(amount) AS total_amount\n    FROM orders\n    WHERE status = 'paid'\n    GROUP BY user_id\n)\nSELECT user_id, total_amount\nFROM user_spend\n;",
+      "hint": "在外层加 `WHERE total_amount > (SELECT AVG(total_amount) FROM user_spend) ORDER BY total_amount DESC`。",
+      "solution": "WITH user_spend AS (\n    SELECT user_id, SUM(amount) AS total_amount\n    FROM orders\n    WHERE status = 'paid'\n    GROUP BY user_id\n)\nSELECT user_id, total_amount\nFROM user_spend\nWHERE total_amount > (SELECT AVG(total_amount) FROM user_spend)\nORDER BY total_amount DESC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d04-py-1",
+      "day": 4,
+      "type": "python",
+      "difficulty": "进阶",
+      "title": "和为 K 的连续子数组个数",
+      "description": "给你一个整数数组 `nums`（可能包含负数和 0）和一个整数 `k`，统计并返回和为 `k` 的连续子数组的个数。\n\n**示例**：`nums = [1, 1, 1], k = 2` → `2`；`nums = [1, -1, 0], k = 0` → `3`。",
+      "entry_func": "subarray_sum",
+      "starter_code": "from collections import defaultdict\n\ndef subarray_sum(nums: list[int], k: int) -> int:\n    pass\n",
+      "hint": "维护 `prefix` 和 `count_map`（记得初始化 `count_map[0] = 1`），每步 `ans += count_map[prefix - k]`，再 `count_map[prefix] += 1`。",
+      "solution": "from collections import defaultdict\n\ndef subarray_sum(nums: list[int], k: int) -> int:\n    count_map = defaultdict(int)\n    count_map[0] = 1\n    prefix = 0\n    ans = 0\n    for x in nums:\n        prefix += x\n        ans += count_map[prefix - k]\n        count_map[prefix] += 1\n    return ans\n",
+      "test_cases": [
+        {"args": [[1, 1, 1], 2], "expected": 2},
+        {"args": [[1, 2, 3], 3], "expected": 2},
+        {"args": [[1, -1, 0], 0], "expected": 3},
+        {"args": [[5], 5], "expected": 1}
+      ]
+    },
+    {
+      "id": "d04-py-2",
+      "day": 4,
+      "type": "python",
+      "difficulty": "进阶",
+      "title": "除自身以外数组的乘积",
+      "description": "给你一个整数数组 `nums`，返回数组 `answer`，其中 `answer[i]` 等于 `nums` 中除 `nums[i]` 之外其余各元素的乘积。**要求 `O(n)` 时间且不要使用除法。**\n\n**示例**：`[1, 2, 3, 4]` → `[24, 12, 8, 6]`。",
+      "entry_func": "product_except_self",
+      "starter_code": "def product_except_self(nums: list[int]) -> list[int]:\n    pass\n",
+      "hint": "先从左往右扫一遍把左侧前缀积存入 `ans[i]`，再从右往左扫一遍乘上右侧后缀积。",
+      "solution": "def product_except_self(nums: list[int]) -> list[int]:\n    n = len(nums)\n    ans = [1] * n\n    left = 1\n    for i in range(n):\n        ans[i] = left\n        left *= nums[i]\n    right = 1\n    for i in range(n - 1, -1, -1):\n        ans[i] *= right\n        right *= nums[i]\n    return ans\n",
+      "test_cases": [
+        {"args": [[1, 2, 3, 4]], "expected": [24, 12, 8, 6]},
+        {"args": [[-1, 1, 0, -3, 3]], "expected": [0, 0, 9, 0, 0]},
+        {"args": [[2, 5]], "expected": [5, 2]}
+      ]
+    },
+
+    {
+      "id": "d05-sql-1",
+      "day": 5,
+      "type": "sql",
+      "difficulty": "面试高频",
+      "title": "每个用户金额最高的那 1 笔订单（分组 Top-1）",
+      "description": "找出 `orders` 表中**每个用户金额最高的那 1 笔已支付订单**（如果金额相同，取 `order_date` 更晚的那笔）。\n\n**输出要求**：输出 `user_id, order_id, amount, order_date`，按 `user_id` 升序排列。",
+      "dataset": "ecommerce_core",
+      "starter_code": "WITH ranked AS (\n    SELECT\n        user_id, order_id, amount, order_date,\n        ROW_NUMBER() OVER (\n            PARTITION BY \n            ORDER BY \n        ) AS rn\n    FROM orders\n    WHERE status = 'paid'\n)\nSELECT user_id, order_id, amount, order_date\nFROM ranked\nWHERE rn = 1\nORDER BY user_id ASC;",
+      "hint": "窗口写 `PARTITION BY user_id ORDER BY amount DESC, order_date DESC`，外层取 `WHERE rn = 1`。",
+      "solution": "WITH ranked AS (\n    SELECT\n        user_id, order_id, amount, order_date,\n        ROW_NUMBER() OVER (\n            PARTITION BY user_id\n            ORDER BY amount DESC, order_date DESC\n        ) AS rn\n    FROM orders\n    WHERE status = 'paid'\n)\nSELECT user_id, order_id, amount, order_date\nFROM ranked\nWHERE rn = 1\nORDER BY user_id ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d05-sql-2",
+      "day": 5,
+      "type": "sql",
+      "difficulty": "面试高频",
+      "title": "每个商品类目金额前 2 高的订单（分组 Top-2）",
+      "description": "找出 `orders` 表中**每个商品类目（`category`）金额排名前 2 的已支付订单**（金额相同时按 `order_id` 升序）。\n\n**输出要求**：输出 `category, order_id, amount, rn`，按 `category` 升序、`rn` 升序排列。",
+      "dataset": "ecommerce_core",
+      "starter_code": "WITH ranked AS (\n    SELECT\n        category, order_id, amount,\n        ROW_NUMBER() OVER (\n            PARTITION BY category\n            ORDER BY amount DESC, order_id ASC\n        ) AS rn\n    FROM orders\n    WHERE status = 'paid'\n)\nSELECT category, order_id, amount, rn\nFROM ranked\n;",
+      "hint": "外层筛选 `WHERE rn <= 2 ORDER BY category ASC, rn ASC`。",
+      "solution": "WITH ranked AS (\n    SELECT\n        category, order_id, amount,\n        ROW_NUMBER() OVER (\n            PARTITION BY category\n            ORDER BY amount DESC, order_id ASC\n        ) AS rn\n    FROM orders\n    WHERE status = 'paid'\n)\nSELECT category, order_id, amount, rn\nFROM ranked\nWHERE rn <= 2\nORDER BY category ASC, rn ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d05-py-1",
+      "day": 5,
+      "type": "python",
+      "difficulty": "进阶",
+      "title": "数组中的第 K 个最大元素（heapq）",
+      "description": "给定整数数组 `nums` 和整数 `k`，返回数组中第 `k` 大的元素。\n\n**示例**：`nums = [3, 2, 1, 5, 6, 4], k = 2` → `5`。\n**进阶要求**：使用 `heapq` 维护容量为 `k` 的小根堆实现 `O(n log k)`。",
+      "entry_func": "find_kth_largest",
+      "starter_code": "import heapq\n\ndef find_kth_largest(nums: list[int], k: int) -> int:\n    pass\n",
+      "hint": "遍历 `nums`，每次 `heappush`，一旦 `len(min_heap) > k` 就 `heappop`，最终返回 `min_heap[0]`。",
+      "solution": "import heapq\n\ndef find_kth_largest(nums: list[int], k: int) -> int:\n    min_heap = []\n    for x in nums:\n        heapq.heappush(min_heap, x)\n        if len(min_heap) > k:\n            heapq.heappop(min_heap)\n    return min_heap[0]\n",
+      "test_cases": [
+        {"args": [[3, 2, 1, 5, 6, 4], 2], "expected": 5},
+        {"args": [[3, 2, 3, 1, 2, 4, 5, 5, 6], 4], "expected": 4},
+        {"args": [[7], 1], "expected": 7}
+      ]
+    },
+    {
+      "id": "d05-py-2",
+      "day": 5,
+      "type": "python",
+      "difficulty": "面试高频",
+      "title": "前 K 个高频元素（Counter + heapq）",
+      "description": "给你一个整数数组 `nums` 和整数 `k`，请你返回其中**出现频率前 `k` 高**的元素（返回顺序不限）。\n\n**示例**：`nums = [1, 1, 1, 2, 2, 3], k = 2` → `[1, 2]`。",
+      "entry_func": "top_k_frequent",
+      "starter_code": "from collections import Counter\nimport heapq\n\ndef top_k_frequent(nums: list[int], k: int) -> list[int]:\n    pass\n",
+      "hint": "先用 `Counter(nums)` 统计频次，再把 `(cnt, num)` 推入容量为 `k` 的小根堆，最后取出堆中全部 `num`。",
+      "solution": "from collections import Counter\nimport heapq\n\ndef top_k_frequent(nums: list[int], k: int) -> list[int]:\n    freq = Counter(nums)\n    min_heap = []\n    for num, cnt in freq.items():\n        heapq.heappush(min_heap, (cnt, num))\n        if len(min_heap) > k:\n            heapq.heappop(min_heap)\n    return [num for _, num in min_heap]\n",
+      "validator": "unordered_list",
+      "test_cases": [
+        {"args": [[1, 1, 1, 2, 2, 3], 2], "expected": [1, 2]},
+        {"args": [[1], 1], "expected": [1]},
+        {"args": [[4, 4, 4, 2, 2, 9, 9, 9, 9, 1], 2], "expected": [9, 4]}
+      ]
+    },
+
+    {
+      "id": "d06-sql-1",
+      "day": 6,
+      "type": "sql",
+      "difficulty": "面试高频",
+      "title": "计算用户相邻两笔订单的复购间隔天数（LAG）",
+      "description": "对 `orders` 表中的已支付订单，按用户分组、下单日期升序，使用 `LAG()` 计算每个用户**相邻两笔订单间隔的天数**（跳过没有上一笔订单的首单）。\n\n**输出要求**：输出 `user_id, order_id, prev_order_date, order_date, days_gap`，按 `user_id` 升序、`order_date` 升序排列。\n\n*提示：SQLite 计算两日期相差整数天：`CAST(JULIANDAY(d2) - JULIANDAY(d1) AS INTEGER)`。*",
+      "dataset": "ecommerce_core",
+      "starter_code": "WITH with_prev AS (\n    SELECT\n        user_id, order_id, order_date,\n        LAG(order_date, 1) OVER (\n            PARTITION BY user_id\n            ORDER BY order_date ASC, order_id ASC\n        ) AS prev_order_date\n    FROM orders\n    WHERE status = 'paid'\n)\nSELECT\n    user_id, order_id, prev_order_date, order_date,\n    CAST(JULIANDAY(order_date) - JULIANDAY(prev_order_date) AS INTEGER) AS days_gap\nFROM with_prev\n;",
+      "hint": "在外层过滤 `WHERE prev_order_date IS NOT NULL ORDER BY user_id ASC, order_date ASC`。",
+      "solution": "WITH with_prev AS (\n    SELECT\n        user_id, order_id, order_date,\n        LAG(order_date, 1) OVER (\n            PARTITION BY user_id\n            ORDER BY order_date ASC, order_id ASC\n        ) AS prev_order_date\n    FROM orders\n    WHERE status = 'paid'\n)\nSELECT\n    user_id, order_id, prev_order_date, order_date,\n    CAST(JULIANDAY(order_date) - JULIANDAY(prev_order_date) AS INTEGER) AS days_gap\nFROM with_prev\nWHERE prev_order_date IS NOT NULL\nORDER BY user_id ASC, order_date ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d06-sql-2",
+      "day": 6,
+      "type": "sql",
+      "difficulty": "面试高频",
+      "title": "用户历史累计消费与近 2 单滚动均价",
+      "description": "对 `orders` 表的已支付订单，按每个用户的下单顺序，计算：\n- `cumulative_amount`：截至当前订单的历史累计消费\n- `rolling_2_avg`：当前订单与上一笔订单的滚动均价（保留 2 位小数）\n\n**输出要求**：输出 `user_id, order_date, amount, cumulative_amount, rolling_2_avg`，按 `user_id` 升序、`order_date` 升序排列。",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT\n    user_id, order_date, amount,\n    SUM(amount) OVER (\n        PARTITION BY user_id\n        ORDER BY order_date ASC, order_id ASC\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS cumulative_amount\nFROM orders\nWHERE status = 'paid'\nORDER BY user_id ASC, order_date ASC;",
+      "hint": "补上滚动均价列：`ROUND(AVG(amount) OVER (PARTITION BY user_id ORDER BY order_date ASC, order_id ASC ROWS BETWEEN 1 PRECEDING AND CURRENT ROW), 2) AS rolling_2_avg`。",
+      "solution": "SELECT\n    user_id, order_date, amount,\n    SUM(amount) OVER (\n        PARTITION BY user_id\n        ORDER BY order_date ASC, order_id ASC\n        ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS cumulative_amount,\n    ROUND(AVG(amount) OVER (\n        PARTITION BY user_id\n        ORDER BY order_date ASC, order_id ASC\n        ROWS BETWEEN 1 PRECEDING AND CURRENT ROW\n    ), 2) AS rolling_2_avg\nFROM orders\nWHERE status = 'paid'\nORDER BY user_id ASC, order_date ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d06-py-1",
+      "day": 6,
+      "type": "python",
+      "difficulty": "进阶",
+      "title": "无重复字符的最长子串（滑动窗口）",
+      "description": "给定字符串 `s`，找出其中**不含有重复字符的最长连续子串**的长度。\n\n**示例**：`\"abcabcbb\"` → `3`；`\"pwwkew\"` → `3`；`\"\"` → `0`。",
+      "entry_func": "length_of_longest_substring",
+      "starter_code": "def length_of_longest_substring(s: str) -> int:\n    pass\n",
+      "hint": "维护 `window = set()` 与 `left = 0`。右指针吃进 `ch` 时 `while ch in window` 不断移除 `s[left]` 并 `left += 1`，更新 `best = max(best, right - left + 1)`。",
+      "solution": "def length_of_longest_substring(s: str) -> int:\n    window = set()\n    left = 0\n    best = 0\n    for right, ch in enumerate(s):\n        while ch in window:\n            window.remove(s[left])\n            left += 1\n        window.add(ch)\n        best = max(best, right - left + 1)\n    return best\n",
+      "test_cases": [
+        {"args": ["abcabcbb"], "expected": 3},
+        {"args": ["bbbbb"], "expected": 1},
+        {"args": ["pwwkew"], "expected": 3},
+        {"args": [""], "expected": 0}
+      ]
+    },
+    {
+      "id": "d06-py-2",
+      "day": 6,
+      "type": "python",
+      "difficulty": "进阶",
+      "title": "盛最多水的容器（对撞双指针）",
+      "description": "给定非负整数数组 `height`，每个元素代表一条垂线高度。找出两条线，使它们与 x 轴构成的容器可以容纳最多的水，返回最大盛水量。\n\n**示例**：`[1, 8, 6, 2, 5, 4, 8, 3, 7]` → `49`。",
+      "entry_func": "max_area",
+      "starter_code": "def max_area(height: list[int]) -> int:\n    pass\n",
+      "hint": "左右指针从两端向中间逼近，每步计算 `(right - left) * min(height[left], height[right])`，然后移动**较短的那一端**！",
+      "solution": "def max_area(height: list[int]) -> int:\n    left, right = 0, len(height) - 1\n    best = 0\n    while left < right:\n        area = (right - left) * min(height[left], height[right])\n        if area > best:\n            best = area\n        if height[left] < height[right]:\n            left += 1\n        else:\n            right -= 1\n    return best\n",
+      "test_cases": [
+        {"args": [[1, 8, 6, 2, 5, 4, 8, 3, 7]], "expected": 49},
+        {"args": [[1, 1]], "expected": 1},
+        {"args": [[4, 3, 2, 1, 4]], "expected": 16}
+      ]
+    },
+
+    {
+      "id": "d07-sql-1",
+      "day": 7,
+      "type": "sql",
+      "difficulty": "面试高频",
+      "title": "连续登录至少 3 天的用户（锚点法）",
+      "description": "给定 `user_logins(login_id, user_id, login_date)`（注意同一用户一天可能登多次），找出**最大连续登录天数 >= 3 天**的用户及其最大连续天数。\n\n**输出要求**：输出 `user_id, max_consecutive_days`，按 `max_consecutive_days` 降序、`user_id` 升序排列。",
+      "dataset": "logins",
+      "starter_code": "WITH distinct_logins AS (\n    SELECT DISTINCT user_id, login_date\n    FROM user_logins\n)\nSELECT user_id, login_date FROM distinct_logins LIMIT 5;",
+      "hint": "去重后构造锚点 `DATE(login_date, '-' || ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) || ' day')`，按 `(user_id, grp_anchor)` 统计 `COUNT(*)`，再按 `user_id` 取 `MAX(...) HAVING >= 3`。",
+      "solution": "WITH distinct_logins AS (\n    SELECT DISTINCT user_id, login_date\n    FROM user_logins\n),\nnumbered AS (\n    SELECT\n        user_id, login_date,\n        DATE(login_date, '-' || ROW_NUMBER() OVER (\n            PARTITION BY user_id ORDER BY login_date\n        ) || ' day') AS grp_anchor\n    FROM distinct_logins\n),\nstreaks AS (\n    SELECT user_id, COUNT(*) AS streak_days\n    FROM numbered\n    GROUP BY user_id, grp_anchor\n)\nSELECT user_id, MAX(streak_days) AS max_consecutive_days\nFROM streaks\nGROUP BY user_id\nHAVING MAX(streak_days) >= 3\nORDER BY max_consecutive_days DESC, user_id ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d07-sql-2",
+      "day": 7,
+      "type": "sql",
+      "difficulty": "面试高频",
+      "title": "计算每日新用户的次日留存率",
+      "description": "将每个用户在 `user_logins` 中最早登录日定义为首登日 `first_date`，按首登日统计：\n- `first_date`、`new_users`（当日新增数）、`retained_d1_users`（次日留存数）、`d1_retention_rate`（留存率，保留 4 位小数）\n\n按 `first_date` 升序排列。",
+      "dataset": "logins",
+      "starter_code": "WITH distinct_logins AS (\n    SELECT DISTINCT user_id, login_date FROM user_logins\n),\nfirst_login AS (\n    SELECT user_id, MIN(login_date) AS first_date\n    FROM distinct_logins GROUP BY user_id\n)\nSELECT f.first_date, COUNT(f.user_id) AS new_users\nFROM first_login AS f\nGROUP BY f.first_date;",
+      "hint": "`first_login AS f LEFT JOIN distinct_logins AS d1 ON f.user_id = d1.user_id AND d1.login_date = DATE(f.first_date, '+1 day')`，留存率写 `ROUND(1.0 * COUNT(d1.user_id) / COUNT(f.user_id), 4)`。",
+      "solution": "WITH distinct_logins AS (\n    SELECT DISTINCT user_id, login_date\n    FROM user_logins\n),\nfirst_login AS (\n    SELECT user_id, MIN(login_date) AS first_date\n    FROM distinct_logins\n    GROUP BY user_id\n)\nSELECT\n    f.first_date,\n    COUNT(f.user_id) AS new_users,\n    COUNT(d1.user_id) AS retained_d1_users,\n    ROUND(1.0 * COUNT(d1.user_id) / COUNT(f.user_id), 4) AS d1_retention_rate\nFROM first_login AS f\nLEFT JOIN distinct_logins AS d1\n    ON f.user_id = d1.user_id\n   AND d1.login_date = DATE(f.first_date, '+1 day')\nGROUP BY f.first_date\nORDER BY f.first_date ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d07-py-1",
+      "day": 7,
+      "type": "python",
+      "difficulty": "入门",
+      "title": "有效的括号（栈）",
+      "description": "判断仅由 `'()[]{}'` 组成的字符串 `s` 是否按正确顺序有效闭合。\n\n**示例**：`\"()[]{}\"` → `True`；`\"([)]\"` → `False`。",
+      "entry_func": "is_valid_parentheses",
+      "starter_code": "def is_valid_parentheses(s: str) -> bool:\n    pass\n",
+      "hint": "左括号入栈，右括号核对栈顶配对后弹栈，最终返回 `not stack`。",
+      "solution": "def is_valid_parentheses(s: str) -> bool:\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in s:\n        if ch in pairs:\n            if not stack or stack[-1] != pairs[ch]:\n                return False\n            stack.pop()\n        else:\n            stack.append(ch)\n    return not stack\n",
+      "test_cases": [
+        {"args": ["()[]{}"], "expected": true},
+        {"args": ["([)]"], "expected": false},
+        {"args": ["{[]}"], "expected": true},
+        {"args": ["("], "expected": false}
+      ]
+    },
+    {
+      "id": "d07-py-2",
+      "day": 7,
+      "type": "python",
+      "difficulty": "面试高频",
+      "title": "每日温度（单调栈模板题）",
+      "description": "给定每日温度列表 `temperatures`，返回每天需要等待几天才会遇到更暖和的一天（若之后都不会升温则填 `0`）。\n\n**示例**：`[73, 74, 75, 71, 69, 72, 76, 73]` → `[1, 1, 4, 2, 1, 1, 0, 0]`。",
+      "entry_func": "daily_temperatures",
+      "starter_code": "def daily_temperatures(temperatures: list[int]) -> list[int]:\n    pass\n",
+      "hint": "栈存下标，保持温度单调递减；当 `temp > temperatures[stack[-1]]` 时弹出 `prev` 并记录 `ans[prev] = i - prev`。",
+      "solution": "def daily_temperatures(temperatures: list[int]) -> list[int]:\n    ans = [0] * len(temperatures)\n    stack = []\n    for i, temp in enumerate(temperatures):\n        while stack and temp > temperatures[stack[-1]]:\n            prev = stack.pop()\n            ans[prev] = i - prev\n        stack.append(i)\n    return ans\n",
+      "test_cases": [
+        {"args": [[73, 74, 75, 71, 69, 72, 76, 73]], "expected": [1, 1, 4, 2, 1, 1, 0, 0]},
+        {"args": [[30, 40, 50, 60]], "expected": [1, 1, 1, 0]},
+        {"args": [[60, 50, 40]], "expected": [0, 0, 0]}
+      ]
+    },
+
+    {
+      "id": "d08-sql-1",
+      "day": 8,
+      "type": "sql",
+      "difficulty": "面试高频",
+      "title": "直播间最大同时在线人数（扫描线事件流）",
+      "description": "给定 `live_room_logs(log_id, user_id, enter_time, leave_time)`，求历史**最大同时在线人数**（输出 1 行 1 列 `peak_online_users`；同秒进出按先算进 `+1` 再算出 `-1`）。",
+      "dataset": "live_room",
+      "starter_code": "WITH events AS (\n    SELECT enter_time AS event_time, 1 AS delta FROM live_room_logs\n    UNION ALL\n    SELECT leave_time AS event_time, -1 AS delta FROM live_room_logs\n)\nSELECT COUNT(*) FROM events;",
+      "hint": "对 `events` 使用 `SUM(delta) OVER (ORDER BY event_time ASC, delta DESC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`，外层取 `MAX(...)`。",
+      "solution": "WITH events AS (\n    SELECT enter_time AS event_time, 1 AS delta FROM live_room_logs\n    UNION ALL\n    SELECT leave_time AS event_time, -1 AS delta FROM live_room_logs\n),\nrunning_online AS (\n    SELECT\n        SUM(delta) OVER (\n            ORDER BY event_time ASC, delta DESC\n            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n        ) AS online_cnt\n    FROM events\n)\nSELECT MAX(online_cnt) AS peak_online_users\nFROM running_online;",
+      "order_sensitive": false,
+      "check_column_names": false
+    },
+    {
+      "id": "d08-py-1",
+      "day": 8,
+      "type": "python",
+      "difficulty": "面试高频",
+      "title": "合并重叠区间（贪心入门）",
+      "description": "给定区间列表 `intervals`（每项为 `[start, end]`），合并所有重叠区间并按起点升序返回。\n\n**示例**：`[[1, 3], [2, 6], [8, 10], [15, 18]]` → `[[1, 6], [8, 10], [15, 18]]`。",
+      "entry_func": "merge_intervals",
+      "starter_code": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    pass\n",
+      "hint": "先按左端点排序，遍历时若 `start <= merged[-1][1]` 就更新右边界为 `max(merged[-1][1], end)`。",
+      "solution": "def merge_intervals(intervals: list[list[int]]) -> list[list[int]]:\n    if not intervals:\n        return []\n    sorted_iv = sorted(intervals, key=lambda x: x[0])\n    merged = [sorted_iv[0][:]]\n    for start, end in sorted_iv[1:]:\n        if start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return merged\n",
+      "test_cases": [
+        {"args": [[[1, 3], [2, 6], [8, 10], [15, 18]]], "expected": [[1, 6], [8, 10], [15, 18]]},
+        {"args": [[[1, 4], [4, 5]]], "expected": [[1, 5]]},
+        {"args": [[[5, 7], [1, 3], [2, 6]]], "expected": [[1, 7]]}
+      ]
+    },
+    {
+      "id": "d08-py-2",
+      "day": 8,
+      "type": "python",
+      "difficulty": "面试高频",
+      "title": "会议室 II（扫描线入门）",
+      "description": "给定会议时间 `intervals`，计算至少需要几间会议室（同一时刻结束与开始可共用 1 间）。\n\n**示例**：`[[0, 30], [5, 10], [15, 20]]` → `2`；`[[7, 10], [2, 4]]` → `1`。",
+      "entry_func": "min_meeting_rooms",
+      "starter_code": "def min_meeting_rooms(intervals: list[list[int]]) -> int:\n    pass\n",
+      "hint": "拆成 `(start, 1)` 与 `(end, -1)`，按 `(时间, delta)` 升序排序后累加取峰值。",
+      "solution": "def min_meeting_rooms(intervals: list[list[int]]) -> int:\n    events = []\n    for start, end in intervals:\n        events.append((start, 1))\n        events.append((end, -1))\n    events.sort(key=lambda x: (x[0], x[1]))\n    cur = 0\n    peak = 0\n    for _, delta in events:\n        cur += delta\n        peak = max(peak, cur)\n    return peak\n",
+      "test_cases": [
+        {"args": [[[0, 30], [5, 10], [15, 20]]], "expected": 2},
+        {"args": [[[7, 10], [2, 4]]], "expected": 1},
+        {"args": [[[1, 5], [5, 10], [2, 6]]], "expected": 2},
+        {"args": [[]], "expected": 0}
+      ]
+    },
+    {
+      "id": "d08-py-3",
+      "day": 8,
+      "type": "python",
+      "difficulty": "进阶",
+      "title": "二分查找左边界（lower_bound 模板）",
+      "description": "给定升序整数数组 `nums` 和目标值 `target`，返回数组中**第一个大于等于 `target` 的元素下标**（若所有元素都小于 `target`，返回 `len(nums)`）。\n\n**示例**：`nums = [1, 3, 3, 5, 8], target = 3` → `1`；`target = 4` → `3`。",
+      "entry_func": "lower_bound",
+      "starter_code": "def lower_bound(nums: list[int], target: int) -> int:\n    pass\n",
+      "hint": "闭区间 `left, right = 0, len(nums) - 1`，`while left <= right`，若 `nums[mid] >= target` 则 `right = mid - 1` 否则 `left = mid + 1`，最后返回 `left`。",
+      "solution": "def lower_bound(nums: list[int], target: int) -> int:\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] >= target:\n            right = mid - 1\n        else:\n            left = mid + 1\n    return left\n",
+      "test_cases": [
+        {"args": [[1, 3, 3, 5, 8], 3], "expected": 1},
+        {"args": [[1, 3, 3, 5, 8], 4], "expected": 3},
+        {"args": [[1, 3, 3, 5, 8], 10], "expected": 5},
+        {"args": [[1, 3, 3, 5, 8], 0], "expected": 0}
+      ]
+    },
+
+    {
+      "id": "d09-sql-1",
+      "day": 9,
+      "type": "sql",
+      "difficulty": "进阶",
+      "title": "DWS 宽表构建：城市 × 类目交叉销售汇总",
+      "description": "模拟数仓 DWS 层汇总宽表：关联 `orders` 与 `users`，按 `city` 和 `category` 两个维度统计已支付订单数与总销售额。\n\n**输出要求**：输出 `city, category, order_cnt, total_sales`，按 `total_sales` 降序、`city` 升序、`category` 升序排列。",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT\n    u.city,\n    o.category,\n    COUNT(*) AS order_cnt,\n    SUM(o.amount) AS total_sales\nFROM orders AS o\nINNER JOIN users AS u ON o.user_id = u.user_id\n;",
+      "hint": "加上 `WHERE o.status = 'paid' GROUP BY u.city, o.category ORDER BY total_sales DESC, u.city ASC, o.category ASC`。",
+      "solution": "SELECT\n    u.city,\n    o.category,\n    COUNT(*) AS order_cnt,\n    SUM(o.amount) AS total_sales\nFROM orders AS o\nINNER JOIN users AS u ON o.user_id = u.user_id\nWHERE o.status = 'paid'\nGROUP BY u.city, o.category\nORDER BY total_sales DESC, u.city ASC, o.category ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d09-sql-2",
+      "day": 9,
+      "type": "sql",
+      "difficulty": "进阶",
+      "title": "城市维度营收看板（下单人数与人均消费）",
+      "description": "构建城市级 ADS 看板：关联 `orders` 与 `users`，统计每个有成交城市的：\n- `city`、`paying_users`（去重下单人数）、`total_sales`（总销售额）、`arpu`（人均消费 = 总销售额 / 下单人数，保留 2 位小数）\n\n按 `total_sales` 降序排列。",
+      "dataset": "ecommerce_core",
+      "starter_code": "SELECT\n    u.city,\n    COUNT(DISTINCT o.user_id) AS paying_users,\n    SUM(o.amount) AS total_sales,\n    ROUND(1.0 * SUM(o.amount) / COUNT(DISTINCT o.user_id), 2) AS arpu\nFROM orders AS o\nINNER JOIN users AS u ON o.user_id = u.user_id\n;",
+      "hint": "补上 `WHERE o.status = 'paid' GROUP BY u.city ORDER BY total_sales DESC`。",
+      "solution": "SELECT\n    u.city,\n    COUNT(DISTINCT o.user_id) AS paying_users,\n    SUM(o.amount) AS total_sales,\n    ROUND(1.0 * SUM(o.amount) / COUNT(DISTINCT o.user_id), 2) AS arpu\nFROM orders AS o\nINNER JOIN users AS u ON o.user_id = u.user_id\nWHERE o.status = 'paid'\nGROUP BY u.city\nORDER BY total_sales DESC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d09-py-1",
+      "day": 9,
+      "type": "python",
+      "difficulty": "面试高频",
+      "title": "岛屿数量（网格 DFS）",
+      "description": "给定由 `'1'`（陆地）和 `'0'`（水）组成的二维网格 `grid`，计算岛屿的数量（上下左右相连的 `'1'` 组成一座岛）。",
+      "entry_func": "num_islands",
+      "starter_code": "def num_islands(grid: list[list[str]]) -> int:\n    pass\n",
+      "hint": "遍历每个格子，遇到 `'1'` 就让 `ans += 1` 并启动四方向递归 `dfs(r, c)` 把整座岛沉成 `'0'`。",
+      "solution": "def num_islands(grid: list[list[str]]) -> int:\n    if not grid:\n        return 0\n    rows, cols = len(grid), len(grid[0])\n    def dfs(r: int, c: int) -> None:\n        if r < 0 or r >= rows or c < 0 or c >= cols or grid[r][c] != \"1\":\n            return\n        grid[r][c] = \"0\"\n        dfs(r + 1, c)\n        dfs(r - 1, c)\n        dfs(r, c + 1)\n        dfs(r, c - 1)\n    ans = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == \"1\":\n                ans += 1\n                dfs(r, c)\n    return ans\n",
+      "test_cases": [
+        {"args": [[["1","1","1","1","0"],["1","1","0","1","0"],["1","1","0","0","0"],["0","0","0","0","0"]]], "expected": 1},
+        {"args": [[["1","1","0","0","0"],["1","1","0","0","0"],["0","0","1","0","0"],["0","0","0","1","1"]]], "expected": 3},
+        {"args": [[["0","0"],["0","0"]]], "expected": 0}
+      ]
+    },
+    {
+      "id": "d09-py-2",
+      "day": 9,
+      "type": "python",
+      "difficulty": "面试高频",
+      "title": "数仓任务 DAG 拓扑排序（Kahn 算法）",
+      "description": "有 `num_tasks` 张数仓 SQL 表（编号 `0` 到 `num_tasks - 1`），`dependencies` 中的 `[a, b]` 表示必须先跑完 `a` 再跑 `b`。\n\n返回任意一种合法执行顺序；如果存在循环依赖导致无法调度，返回空列表 `[]`。",
+      "entry_func": "topo_sort",
+      "starter_code": "from collections import defaultdict, deque\n\ndef topo_sort(num_tasks: int, dependencies: list[list[int]]) -> list[int]:\n    pass\n",
+      "hint": "统计入度 `indegree`，将所有入度 0 的节点入队，循环弹出并把下游入度减 1；最后判断 `len(order) == num_tasks`。",
+      "solution": "from collections import defaultdict, deque\n\ndef topo_sort(num_tasks: int, dependencies: list[list[int]]) -> list[int]:\n    graph = defaultdict(list)\n    indegree = [0] * num_tasks\n    for pre, nxt in dependencies:\n        graph[pre].append(nxt)\n        indegree[nxt] += 1\n    q = deque(i for i in range(num_tasks) if indegree[i] == 0)\n    order = []\n    while q:\n        cur = q.popleft()\n        order.append(cur)\n        for nxt in graph[cur]:\n            indegree[nxt] -= 1\n            if indegree[nxt] == 0:\n                q.append(nxt)\n    return order if len(order) == num_tasks else []\n",
+      "validator": "topo_sort",
+      "test_cases": [
+        {"args": [4, [[0, 1], [0, 2], [1, 3], [2, 3]]], "expected": [0, 1, 2, 3]},
+        {"args": [2, [[0, 1], [1, 0]]], "expected": []},
+        {"args": [3, [[0, 1], [1, 2]]], "expected": [0, 1, 2]}
+      ]
+    },
+
+    {
+      "id": "d10-sql-1",
+      "day": 10,
+      "type": "sql",
+      "difficulty": "面试高频",
+      "title": "压轴综合：电商 RFM 用户价值分层模型",
+      "description": "结合 `users` 和 `orders`（含未下单用户），计算每个用户的已支付频次 `freq` 与总消费 `monetary`，并按以下业务口径打上价值标签 `user_tier`：\n- `monetary >= 1000 AND freq >= 2` → `'核心高价值'`\n- `monetary >= 500` → `'潜力成长'`\n- 其余 → `'待激活'`\n\n**输出要求**：输出 `user_id, user_name, freq, monetary, user_tier`，按 `monetary` 降序、`user_id` 升序排列。",
+      "dataset": "ecommerce_core",
+      "starter_code": "WITH user_rfm AS (\n    SELECT\n        u.user_id, u.user_name,\n        COUNT(o.order_id) AS freq,\n        COALESCE(SUM(o.amount), 0) AS monetary\n    FROM users AS u\n    LEFT JOIN orders AS o\n        ON u.user_id = o.user_id AND o.status = 'paid'\n    GROUP BY u.user_id, u.user_name\n)\nSELECT user_id, user_name, freq, monetary\nFROM user_rfm\nORDER BY monetary DESC, user_id ASC;",
+      "hint": "在外层 `SELECT` 加上 `CASE WHEN monetary >= 1000 AND freq >= 2 THEN '核心高价值' WHEN monetary >= 500 THEN '潜力成长' ELSE '待激活' END AS user_tier`。",
+      "solution": "WITH user_rfm AS (\n    SELECT\n        u.user_id, u.user_name,\n        COUNT(o.order_id) AS freq,\n        COALESCE(SUM(o.amount), 0) AS monetary\n    FROM users AS u\n    LEFT JOIN orders AS o\n        ON u.user_id = o.user_id AND o.status = 'paid'\n    GROUP BY u.user_id, u.user_name\n)\nSELECT\n    user_id, user_name, freq, monetary,\n    CASE\n        WHEN monetary >= 1000 AND freq >= 2 THEN '核心高价值'\n        WHEN monetary >= 500 THEN '潜力成长'\n        ELSE '待激活'\n    END AS user_tier\nFROM user_rfm\nORDER BY monetary DESC, user_id ASC;",
+      "order_sensitive": true,
+      "check_column_names": false
+    },
+    {
+      "id": "d10-py-1",
+      "day": 10,
+      "type": "python",
+      "difficulty": "面试高频",
+      "title": "最大连续子数组和（线性 DP）",
+      "description": "给定整数数组 `nums`（可能全为负数），返回具有最大和的连续子数组之和。\n\n**示例**：`[-2, 1, -3, 4, -1, 2, 1, -5, 4]` → `6`；`[-3, -2, -5]` → `-2`。",
+      "entry_func": "max_subarray",
+      "starter_code": "def max_subarray(nums: list[int]) -> int:\n    pass\n",
+      "hint": "初始化 `cur = best = nums[0]`，遍历后续每个 `x` 执行 `cur = max(x, cur + x)` 并更新 `best = max(best, cur)`。",
+      "solution": "def max_subarray(nums: list[int]) -> int:\n    cur_max = nums[0]\n    global_max = nums[0]\n    for x in nums[1:]:\n        cur_max = max(x, cur_max + x)\n        global_max = max(global_max, cur_max)\n    return global_max\n",
+      "test_cases": [
+        {"args": [[-2, 1, -3, 4, -1, 2, 1, -5, 4]], "expected": 6},
+        {"args": [[-3, -2, -5]], "expected": -2},
+        {"args": [[5, 4, -1, 7, 8]], "expected": 23}
+      ]
+    },
+    {
+      "id": "d10-py-2",
+      "day": 10,
+      "type": "python",
+      "difficulty": "面试高频",
+      "title": "零钱兑换（完全背包 DP）",
+      "description": "给定不同面额的硬币列表 `coins` 和总金额 `amount`，计算凑成总金额所需的**最少硬币枚数**（每种硬币数量无限）；如果凑不出返回 `-1`。\n\n**示例**：`coins = [1, 2, 5], amount = 11` → `3`（`5 + 5 + 1`）。",
+      "entry_func": "coin_change",
+      "starter_code": "def coin_change(coins: list[int], amount: int) -> int:\n    pass\n",
+      "hint": "建表 `dp = [amount + 1] * (amount + 1)` 且 `dp[0] = 0`。外层 `x` 从 `1` 到 `amount`，内层枚举 `c in coins`，若 `x >= c` 则 `dp[x] = min(dp[x], dp[x - c] + 1)`。",
+      "solution": "def coin_change(coins: list[int], amount: int) -> int:\n    inf = amount + 1\n    dp = [inf] * (amount + 1)\n    dp[0] = 0\n    for x in range(1, amount + 1):\n        for c in coins:\n            if x >= c and dp[x - c] + 1 < dp[x]:\n                dp[x] = dp[x - c] + 1\n    return dp[amount] if dp[amount] != inf else -1\n",
+      "test_cases": [
+        {"args": [[1, 2, 5], 11], "expected": 3},
+        {"args": [[2], 3], "expected": -1},
+        {"args": [[1], 0], "expected": 0},
+        {"args": [[1, 3, 4], 6], "expected": 2}
+      ]
+    }
+  ]
+}

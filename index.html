@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalCode · 10 天 SQL & Python 沉浸式学习舱</title>
+  <style>
+    :root {
+      --font-sans: "Inter", "PingFang SC", "Microsoft YaHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+      --r-sm: 6px;
+      --r-md: 10px;
+      --r-lg: 14px;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    /* ================= Theme 1: 纸白极简 (Default - Notion / Vitesse Light) ================= */
+    [data-theme="paper"] {
+      --bg-canvas: #f8f8f6;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f3f3ef;
+      --bg-hover: #ebebea;
+      --bg-editor: #ffffff;
+      --bg-gutter: #fafaf8;
+      --border: #e6e5e0;
+      --border-strong: #d4d3cc;
+      --ink: #1c1917;
+      --ink-2: #57534e;
+      --ink-3: #8c867e;
+      --primary-bg: #1c1917;
+      --primary-fg: #ffffff;
+      --primary-hover: #312d2a;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --ok-bd: #bbf7d0;
+      --err: #be123c;
+      --err-bg: #fff1f2;
+      --err-bd: #fecdd3;
+      --warn: #a16207;
+      --warn-bg: #fefce8;
+      --warn-bd: #fef08a;
+      --sql: #0369a1;
+      --sql-bg: #f0f9ff;
+      --py: #0f766e;
+      --py-bg: #f0fdfa;
+      --tok-kw: #1d4ed8;
+      --tok-fn: #6d28d9;
+      --tok-str: #15803d;
+      --tok-num: #b45309;
+      --tok-cmt: #9ca3af;
+      --tbl-head: #f8f8f6;
+      --tbl-alt: #fcfcfb;
+      --shadow-soft: 0 1px 2px rgba(28, 25, 23, 0.04);
+      --shadow-slide: 0 8px 32px rgba(28, 25, 23, 0.08);
+      --shadow-modal: 0 24px 64px rgba(28, 25, 23, 0.16);
+    }
+
+    /* ================= Theme 2: 暖纸护眼 (Kindle / Readwise Sepia) ================= */
+    [data-theme="sepia"] {
+      --bg-canvas: #f2ede3;
+      --bg-surface: #faf7f0;
+      --bg-subtle: #ece6d9;
+      --bg-hover: #e4ddce;
+      --bg-editor: #faf7f0;
+      --bg-gutter: #f3eee3;
+      --border: #e0d8c7;
+      --border-strong: #ccc2ad;
+      --ink: #2b2620;
+      --ink-2: #61584c;
+      --ink-3: #928777;
+      --primary-bg: #2b2620;
+      --primary-fg: #faf7f0;
+      --primary-hover: #423b32;
+      --ok: #166534;
+      --ok-bg: #eef7ef;
+      --ok-bd: #c2dec6;
+      --err: #9f1239;
+      --err-bg: #fbedf0;
+      --err-bd: #f3c6d0;
+      --warn: #854d0e;
+      --warn-bg: #f9f3dc;
+      --warn-bd: #e8d89e;
+      --sql: #075985;
+      --sql-bg: #eaf3f7;
+      --py: #115e59;
+      --py-bg: #eaf5f3;
+      --tok-kw: #1e40af;
+      --tok-fn: #6b21a8;
+      --tok-str: #166534;
+      --tok-num: #9a3412;
+      --tok-cmt: #9c9284;
+      --tbl-head: #f2ede3;
+      --tbl-alt: #f7f3ea;
+      --shadow-soft: 0 1px 2px rgba(43, 38, 32, 0.05);
+      --shadow-slide: 0 8px 32px rgba(43, 38, 32, 0.1);
+      --shadow-modal: 0 24px 64px rgba(43, 38, 32, 0.2);
+    }
+
+    /* ================= Theme 3: 静谧暗夜 (Linear / Vitesse Dark) ================= */
+    [data-theme="obsidian"] {
+      --bg-canvas: #111113;
+      --bg-surface: #17171a;
+      --bg-subtle: #1f1f23;
+      --bg-hover: #27272c;
+      --bg-editor: #141417;
+      --bg-gutter: #111114;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --ink: #ececef;
+      --ink-2: #9d9da6;
+      --ink-3: #686873;
+      --primary-bg: #f4f4f5;
+      --primary-fg: #111113;
+      --primary-hover: #e4e4e7;
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.1);
+      --ok-bd: rgba(74, 222, 128, 0.25);
+      --err: #fb7185;
+      --err-bg: rgba(251, 113, 133, 0.1);
+      --err-bd: rgba(251, 113, 133, 0.25);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.1);
+      --warn-bd: rgba(251, 191, 36, 0.25);
+      --sql: #7dd3fc;
+      --sql-bg: rgba(125, 211, 252, 0.1);
+      --py: #5eead4;
+      --py-bg: rgba(94, 234, 212, 0.1);
+      --tok-kw: #93c5fd;
+      --tok-fn: #d8b4fe;
+      --tok-str: #86efac;
+      --tok-num: #fdba74;
+      --tok-cmt: #5c5c69;
+      --tbl-head: #1c1c20;
+      --tbl-alt: rgba(255, 255, 255, 0.018);
+      --shadow-soft: none;
+      --shadow-slide: 0 12px 40px rgba(0, 0, 0, 0.45);
+      --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(120, 113, 108, 0.4); }
+
+    svg.ic { width: 15px; height: 15px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ================= Whisper-Quiet Top Bar (50px) ================= */
+    .topbar {
+      height: 50px;
+      padding: 0 20px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+    }
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .wordmark-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .slash { color: var(--border-strong); font-weight: 300; }
+
+    /* Day Selector Dropdown */
+    .day-dropdown { position: relative; }
+    .day-trigger {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--r-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      max-width: 260px;
+      transition: background 140ms var(--ease);
+    }
+    .day-trigger:hover { background: var(--bg-subtle); }
+    .day-trigger span.d-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .day-menu {
+      position: absolute;
+      top: 36px;
+      left: 0;
+      width: 340px;
+      max-height: 440px;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-modal);
+      padding: 6px;
+      display: none;
+      z-index: 80;
+    }
+    .day-menu.open { display: block; }
+    .day-menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: background 120ms;
+    }
+    .day-menu-item:hover { background: var(--bg-subtle); }
+    .day-menu-item.active { background: var(--bg-hover); }
+    .dm-left { min-width: 0; }
+    .dm-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ink-3); }
+    .dm-title { font-size: 12.5px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dm-prog { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); flex-shrink: 0; }
+    .dm-prog.done { color: var(--ok); font-weight: 700; }
+
+    /* Center 3-Mode Navigation */
+    .top-center {
+      display: flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .nav-seg {
+      height: 28px;
+      padding: 0 13px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 140ms var(--ease);
+    }
+    .nav-seg:hover { color: var(--ink); }
+    .nav-seg.active {
+      background: var(--bg-surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-soft);
+    }
+
+    /* Right Utilities */
+    .top-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .prog-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      padding: 0 8px;
+    }
+    .prog-readout strong { color: var(--ink); }
+
+    /* Buttons (Calm, Tactile, Monochrome) */
+    .btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 140ms var(--ease);
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .btn:active { transform: translateY(0.5px); }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+    .btn-ghost:hover { background: var(--bg-subtle); border-color: transparent; color: var(--ink); }
+    .btn-icon { width: 30px; padding: 0; }
+    .btn-primary {
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      border-color: var(--primary-bg);
+    }
+    .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-3);
+    }
+
+    /* ================= VIEW 1: 10-Day Editorial Syllabus ================= */
+    .view {
+      height: calc(100vh - 50px);
+      display: none;
+      overflow: hidden;
+    }
+    .view.active { display: flex; flex-direction: column; }
+
+    #viewOverview { overflow-y: auto; }
+    .overview-wrap {
+      max-width: 1060px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 28px 64px;
+    }
+    .ov-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .ov-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-3);
+      margin-bottom: 8px;
+    }
+    .ov-h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    .ov-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+    .ov-progress-box {
+      min-width: 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .ov-bar-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+    .ov-bar-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--bg-hover);
+      overflow: hidden;
+    }
+    .ov-bar-fill {
+      height: 100%;
+      background: var(--ink);
+      border-radius: 999px;
+      transition: width 350ms var(--ease);
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 820px) { .days-grid { grid-template-columns: 1fr; } }
+
+    .day-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 160ms var(--ease), background 160ms;
+    }
+    .day-card:hover { border-color: var(--border-strong); }
+    .day-card.current-day { border-color: var(--ink-3); }
+    .dc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dc-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+    }
+    .dc-status {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+    .dc-status.done { color: var(--ok); font-weight: 700; }
+    .dc-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.38;
+    }
+    .dc-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      line-height: 1.55;
+    }
+    .dc-bar {
+      height: 3px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .dc-bar-in { height: 100%; background: var(--ok); transition: width 300ms; }
+    .dc-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      margin-top: 2px;
+    }
+    .dc-meta {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .dc-actions { display: flex; gap: 6px; }
+
+    /* ================= VIEW 2: Immersive In-App PPT Reader ================= */
+    .ppt-bar {
+      height: 46px;
+      padding: 0 24px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .ppt-bar-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ppt-stage-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 20px 64px 12px;
+      min-height: 0;
+    }
+    .slide-frame {
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-slide);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .slide-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .slide-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: all 140ms var(--ease);
+    }
+    .slide-nav-btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .slide-nav-btn:disabled { opacity: 0.3; cursor: default; }
+    .slide-nav-prev { left: 16px; }
+    .slide-nav-next { right: 16px; }
+
+    .ppt-strip {
+      height: 78px;
+      padding: 10px 24px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .thumb {
+      height: 54px;
+      aspect-ratio: 16 / 9;
+      border-radius: 5px;
+      border: 2px solid transparent;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0.55;
+      transition: all 140ms;
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+    }
+    .thumb:hover { opacity: 0.9; }
+    .thumb.active { opacity: 1; border-color: var(--ink); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* ================= VIEW 3: Distraction-Free Coding Studio ================= */
+    .day-ribbon {
+      height: 42px;
+      padding: 0 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .ribbon-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+    }
+    .ex-tab {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--r-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 130ms;
+    }
+    .ex-tab:hover { background: var(--bg-subtle); color: var(--ink); }
+    .ex-tab.active {
+      background: var(--bg-subtle);
+      border-color: var(--border);
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .ex-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+    .ex-dot.solved { background: var(--ok); }
+    .micro-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .mt-sql { background: var(--sql-bg); color: var(--sql); }
+    .mt-py { background: var(--py-bg); color: var(--py); }
+
+    /* Split Panes (Clean Hairline Borders, Zero Heavy Shadows) */
+    .studio-split {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      background: var(--bg-canvas);
+    }
+    #leftPane {
+      width: 45%;
+      min-width: 340px;
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .resizer-v {
+      width: 5px;
+      background: var(--border);
+      cursor: col-resize;
+      flex-shrink: 0;
+      transition: background 140ms;
+    }
+    .resizer-v:hover, .resizer-v.dragging { background: var(--ink-3); }
+
+    .right-pane {
+      flex: 1;
+      min-width: 380px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      min-height: 0;
+    }
+    #editorArea {
+      height: 56%;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .resizer-h {
+      height: 5px;
+      background: var(--border);
+      cursor: row-resize;
+      flex-shrink: 0;
+      transition: background 140ms;
+    }
+    .resizer-h:hover, .resizer-h.dragging { background: var(--ink-3); }
+    #consoleArea {
+      flex: 1;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* Left Problem Reading Area */
+    .problem-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 26px 30px 40px;
+    }
+    .p-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .quiet-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+    }
+    .quiet-badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .p-title {
+      margin: 0 0 16px;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+    }
+    .prose {
+      font-size: 14px;
+      line-height: 1.85;
+      color: var(--ink);
+    }
+    .prose p { margin: 0 0 12px; }
+    .prose ul { margin: 0 0 14px; padding-left: 18px; }
+    .prose li { margin-bottom: 5px; }
+    .prose code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    /* Clean Data Table Preview */
+    .data-sec {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .sec-label { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .sec-hint { font-size: 11.5px; color: var(--ink-3); }
+    .tbl-tabs {
+      display: flex;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .tbl-tab {
+      padding: 6px 2px 8px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--ink-3);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: -1px;
+    }
+    .tbl-tab:hover { color: var(--ink); }
+    .tbl-tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+
+    .tbl-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      overflow-x: auto;
+    }
+    table.calm-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.calm-table th, table.calm-table td {
+      padding: 7px 9px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.calm-table th {
+      background: var(--tbl-head);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    table.calm-table th:hover { color: var(--ink); background: var(--bg-hover); }
+    table.calm-table tbody tr:nth-child(even) { background: var(--tbl-alt); }
+    table.calm-table tbody tr:last-child td { border-bottom: none; }
+    td.muted-cancel { color: var(--warn); }
+    td.cell-diff { background: var(--err-bg) !important; color: var(--err); font-weight: 600; }
+
+    /* Quiet Notion-Style Disclosures */
+    .disclosure-group {
+      margin-top: 22px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .disclosure {
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+    .disclosure summary {
+      list-style: none;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .disclosure summary:hover { background: var(--bg-subtle); color: var(--ink); }
+    .disclosure summary::-webkit-details-marker { display: none; }
+    .disclosure-body {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--ink-2);
+      background: var(--bg-gutter);
+    }
+    .ref-code {
+      margin: 0;
+      padding: 12px;
+      border-radius: var(--r-sm);
+      background: var(--bg-editor);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* ================= Code Editor & Calm Block Assist ================= */
+    .sub-bar {
+      height: 40px;
+      padding: 0 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .mode-seg {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 2px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .mode-btn {
+      height: 24px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active { background: var(--bg-surface); color: var(--ink); box-shadow: var(--shadow-soft); }
+
+    .editor-shell {
+      flex: 1;
+      display: flex;
+      position: relative;
+      background: var(--bg-editor);
+      overflow: hidden;
+      min-height: 0;
+    }
+    .editor-shell.hidden { display: none; }
+    .gutter {
+      width: 46px;
+      padding: 16px 12px 16px 0;
+      background: var(--bg-gutter);
+      border-right: 1px solid var(--border);
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre;
+      color: var(--ink-3);
+      user-select: none;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .ed-stage { flex: 1; position: relative; overflow: hidden; }
+    .ed-hl, .ed-ta {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 16px 18px;
+      border: none;
+      outline: none;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.7;
+      tab-size: 4;
+      white-space: pre;
+      overflow-wrap: normal;
+      overflow: auto;
+    }
+    .ed-hl { pointer-events: none; color: var(--ink); z-index: 1; }
+    .ed-ta { background: transparent; color: transparent; caret-color: var(--ink); resize: none; z-index: 2; }
+    .ed-ta::selection { background: rgba(120, 113, 108, 0.22); }
+    .tok-kw { color: var(--tok-kw); font-weight: 600; }
+    .tok-fn { color: var(--tok-fn); }
+    .tok-str { color: var(--tok-str); }
+    .tok-num { color: var(--tok-num); }
+    .tok-cmt { color: var(--tok-cmt); font-style: italic; }
+
+    /* Calm SQL Block Assist */
+    .block-assist {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      padding: 16px 18px;
+      gap: 14px;
+      background: var(--bg-gutter);
+      overflow-y: auto;
+    }
+    .block-assist.active { display: flex; }
+    .tray {
+      min-height: 76px;
+      padding: 12px;
+      border-radius: var(--r-sm);
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 6px;
+    }
+    .tray.filled { border-style: solid; border-color: var(--ink-3); }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 120ms;
+      user-select: none;
+    }
+    .chip:hover { background: var(--bg-hover); }
+    .chip.kw { color: var(--tok-kw); }
+    .chip.val { color: var(--tok-str); }
+    .chip.used { opacity: 0.3; pointer-events: none; }
+
+    .editor-foot {
+      height: 46px;
+      padding: 0 14px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    /* ================= Clean Result Console ================= */
+    .console-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px 20px;
+    }
+    .empty-console {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-3);
+      font-size: 13px;
+    }
+    .verdict {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .v-ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok); }
+    .v-err { background: var(--err-bg); border-color: var(--err-bd); color: var(--err); }
+    .v-warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn); }
+    .v-neutral { background: var(--bg-subtle); border-color: var(--border); color: var(--ink); }
+    .v-head { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .v-msg { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+
+    .cmp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .cap-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-bottom: 6px;
+    }
+    .err-block {
+      margin: 0 0 10px;
+      padding: 11px 13px;
+      border-radius: var(--r-sm);
+      background: var(--bg-gutter);
+      border: 1px solid var(--err-bd);
+      color: var(--err);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      overflow-x: auto;
+    }
+    .tip-strip {
+      padding: 9px 12px;
+      border-radius: var(--r-sm);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-bd);
+      color: var(--ink);
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    .case-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .case-pill {
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .case-pill.pass { color: var(--ok); }
+    .case-pill.fail { color: var(--err); }
+    .case-pill.active { background: var(--bg-subtle); border-color: var(--ink-3); }
+    .io-pre {
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      background: var(--bg-gutter);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* ================= Modals (Cmd+K, Quick-Peek PPT, Import) ================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 19, 0.42);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 7vh;
+      z-index: 120;
+    }
+    .overlay.open { display: flex; }
+    .modal-box {
+      width: min(620px, 92vw);
+      max-height: 78vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-box.wide { width: min(980px, 94vw); max-height: 86vh; }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-head input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+    }
+    .pal-list { overflow-y: auto; padding: 6px; }
+    .pal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+    }
+    .pal-item:hover { background: var(--bg-subtle); }
+
+    #toastBox {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .toast {
+      padding: 8px 14px;
+      border-radius: var(--r-sm);
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-modal);
+    }
+  </style>
+</head>
+<body>
+  <div id="toastBox"></div>
+
+  <!-- Minimalist Top Navigation Bar -->
+  <header class="topbar">
+    <div class="top-left">
+      <div class="wordmark" id="btnHome" title="返回 10 天课程总览">
+        <span class="wordmark-dot">&lt;/&gt;</span>
+        <span>LocalCode</span>
+      </div>
+      <span class="slash">/</span>
+      <div class="day-dropdown">
+        <button class="day-trigger" id="btnDayDrop">
+          <span class="d-txt" id="curDayLabel">Day 1 · 单表查询</span>
+          <svg class="ic" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="day-menu" id="dayMenu"></div>
+      </div>
+    </div>
+
+    <nav class="top-center">
+      <button class="nav-seg active" data-view="overview">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        10 天总览
+      </button>
+      <button class="nav-seg" data-view="ppt">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        本课 PPT
+      </button>
+      <button class="nav-seg" data-view="practice">
+        <svg class="ic" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        本课练习
+      </button>
+    </nav>
+
+    <div class="top-right">
+      <span class="prog-readout"><strong id="navSolved">0</strong> / <span id="navTotal">38</span></span>
+      <button class="btn btn-ghost btn-icon" id="btnCmdK" title="快速搜索全部题目 (Ctrl+K)">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button class="btn btn-ghost" id="btnCycleTheme" title="切换视觉主题（纸白 / 暖纸护眼 / 暗夜）" style="font-size:12px;">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span id="themeName">纸白</span>
+      </button>
+      <button class="btn btn-ghost btn-icon" id="btnRefresh" title="刷新题库与课件">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      </button>
+      <button class="btn btn-ghost btn-icon" id="btnOpenImport" title="导入新题目">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: 10-Day Editorial Overview -->
+  <main class="view active" id="viewOverview">
+    <div class="overview-wrap">
+      <div class="ov-header">
+        <div>
+          <div class="ov-eyebrow">10-DAY SQL &amp; PYTHON BOOTCAMP</div>
+          <h1 class="ov-h1">10 天实习进阶学习路线</h1>
+          <p class="ov-sub">每天先花 10 分钟在 App 内翻完对应 PPT 教材，再无缝切入今日实战练习，沉浸通关。</p>
+        </div>
+        <div class="ov-progress-box">
+          <div class="ov-bar-row">
+            <span id="ovProgText">已完成 0 / 38 题</span>
+            <div class="ov-bar-track"><div class="ov-bar-fill" id="ovProgFill" style="width:0%"></div></div>
+            <span id="ovProgPct">0%</span>
+          </div>
+          <button class="btn btn-primary" id="btnResume" style="height:34px; padding:0 16px;">继续学习 Day 1 →</button>
+        </div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: In-App Immersive PPT Slide Reader -->
+  <main class="view" id="viewPpt">
+    <div class="ppt-bar">
+      <div class="ppt-bar-title">
+        <span class="quiet-badge" id="pptDayPill">DAY 01</span>
+        <span id="pptHeaderTitle">SQL 零基础起跑：单表查询四件套</span>
+        <span id="pptPageCount" style="font-family:var(--font-mono); font-size:12px; color:var(--ink-3);">01 / 12</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="btnOpenNativePpt" title="用本机 Microsoft PowerPoint 打开原 .pptx 文件">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          用 PowerPoint 打开
+        </button>
+        <button class="btn btn-primary" id="btnPptToPractice">开始今日练习 →</button>
+      </div>
+    </div>
+    <div class="ppt-stage-wrap">
+      <button class="slide-nav-btn slide-nav-prev" id="btnSlidePrev" title="上一页 (←)">
+        <svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="slide-frame">
+        <img id="slideMainImg" alt="课件幻灯片" />
+      </div>
+      <button class="slide-nav-btn slide-nav-next" id="btnSlideNext" title="下一页 (→)">
+        <svg class="ic" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div class="ppt-strip" id="pptStrip"></div>
+  </main>
+
+  <!-- VIEW 3: Distraction-Free 2-Column Practice Studio -->
+  <main class="view" id="viewPractice">
+    <div class="day-ribbon">
+      <div class="ribbon-tabs" id="dayExTabs"></div>
+      <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+        <button class="btn btn-ghost" id="btnPeekPpt" style="height:28px; font-size:12px;">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          快速查阅本课 PPT
+        </button>
+        <button class="btn btn-ghost" id="btnTimer" style="height:28px; font-family:var(--font-mono); font-size:12px;" title="单击开始/暂停计时，双击归零">00:00</button>
+      </div>
+    </div>
+
+    <div class="studio-split" id="studioSplit">
+      <!-- Left: Editorial Problem & Clean Data Table -->
+      <section id="leftPane">
+        <div class="problem-scroll" id="problemScroll"></div>
+      </section>
+
+      <div class="resizer-v" id="resizerV"></div>
+
+      <!-- Right: Calm Code Editor + Clean Judge Console -->
+      <div class="right-pane" id="rightPane">
+        <section id="editorArea">
+          <div class="sub-bar">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="edLangLabel" style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--ink);">SQL · SQLite</span>
+              <div class="mode-seg" id="sqlModeSeg">
+                <button class="mode-btn active" data-edmode="code">代码</button>
+                <button class="mode-btn" data-edmode="blocks">积木辅助</button>
+              </div>
+              <span id="saveState" style="font-size:11.5px; color:var(--ink-3);"></span>
+            </div>
+            <div style="display:flex; align-items:center; gap:4px;">
+              <button class="btn btn-ghost" id="btnFontSm" style="height:26px; padding:0 7px; font-size:11.5px;">A-</button>
+              <button class="btn btn-ghost" id="btnFontLg" style="height:26px; padding:0 7px; font-size:11.5px;">A+</button>
+              <button class="btn btn-ghost" id="btnReset" style="height:26px; font-size:12px;">重置</button>
+            </div>
+          </div>
+
+          <div class="editor-shell" id="editorShell">
+            <div class="gutter" id="gutter">1</div>
+            <div class="ed-stage">
+              <pre class="ed-hl" id="edHl" aria-hidden="true"></pre>
+              <textarea class="ed-ta" id="edTa" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+            </div>
+          </div>
+
+          <div class="block-assist" id="blockAssist">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12px; color:var(--ink-2);">点击下方词块拼装 SQL，点击已放词块可移除</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-ghost" id="btnBlkNl" style="height:24px; font-size:11.5px;">换行</button>
+                <button class="btn btn-ghost" id="btnBlkUndo" style="height:24px; font-size:11.5px;">撤销</button>
+                <button class="btn btn-ghost" id="btnBlkClr" style="height:24px; font-size:11.5px;">清空</button>
+              </div>
+            </div>
+            <div class="tray" id="blkTray"></div>
+            <div id="blkPool" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+          </div>
+
+          <div class="editor-foot">
+            <span style="font-size:11.5px; color:var(--ink-3);">
+              <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 提交判题 · 点击左侧表列名可插入
+            </span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn" id="btnRun">试运行</button>
+              <button class="btn btn-primary" id="btnSubmit">提交判题</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="resizer-h" id="resizerH"></div>
+
+        <section id="consoleArea">
+          <div class="sub-bar" style="height:36px;">
+            <span style="font-size:12px; font-weight:600; color:var(--ink-2);">运行结果</span>
+            <span id="elapsedLabel" style="font-family:var(--font-mono); font-size:11.5px; color:var(--ink-3);"></span>
+          </div>
+          <div class="console-scroll" id="consoleScroll">
+            <div class="empty-console">编写完成后按 Ctrl + Enter 即可实时运行并校验结果</div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Floating Quick-Peek PPT Modal (never lose coding state!) -->
+  <div class="overlay" id="peekOverlay">
+    <div class="modal-box wide">
+      <div class="modal-head">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <strong id="peekTitle" style="font-size:13.5px;">Day 1 教材速查</strong>
+          <span id="peekCounter" style="font-family:var(--font-mono); font-size:12px; color:var(--ink-3);">01 / 12</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn" id="btnPeekPrev" style="height:28px;">上一页</button>
+          <button class="btn" id="btnPeekNext" style="height:28px;">下一页</button>
+          <button class="btn" id="btnPeekNative" style="height:28px;">用 PowerPoint 打开</button>
+          <button class="btn btn-ghost btn-icon" id="btnClosePeek">✕</button>
+        </div>
+      </div>
+      <div style="padding:16px; background:var(--bg-canvas); display:flex; justify-content:center;">
+        <img id="peekImg" style="max-width:100%; max-height:68vh; border-radius:8px; border:1px solid var(--border); display:block;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Ctrl+K Global Search Palette -->
+  <div class="overlay" id="cmdOverlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <svg class="ic" viewBox="0 0 24 24" style="color:var(--ink-3);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="cmdInput" placeholder="搜索全部 10 天题目或知识点（如：窗口、留存、两数之和、Day 5）..." />
+        <kbd>ESC</kbd>
+      </div>
+      <div class="pal-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <!-- Import Problem Modal -->
+  <div class="overlay" id="importOverlay">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong style="font-size:14px;">导入新题目到指定天数</strong>
+        <button class="btn btn-ghost btn-icon" id="btnCloseImport">✕</button>
+      </div>
+      <div style="padding:16px; display:flex; flex-direction:column; gap:12px;">
+        <div style="font-size:12.5px; color:var(--ink-2); line-height:1.6;">
+          在对话里让教练出新题后，教练会直接写入本地 <code>problems.json</code>（点顶部刷新图标即可加载）；也可直接粘贴 JSON 手动导入。
+        </div>
+        <textarea id="importJson" style="width:100%; min-height:210px; padding:12px; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-editor); color:var(--ink); font-family:var(--font-mono); font-size:12px; outline:none;" placeholder="粘贴题目 JSON..."></textarea>
+        <div style="display:flex; justify-content:space-between;">
+          <div style="display:flex; gap:6px;">
+            <button class="btn" id="btnTplSql">SQL 模板</button>
+            <button class="btn" id="btnTplPy">Python 模板</button>
+          </div>
+          <button class="btn btn-primary" id="btnDoImport">确认导入</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const THEMES = [
+      { id: "paper", label: "纸白" },
+      { id: "sepia", label: "暖纸" },
+      { id: "obsidian", label: "暗夜" },
+    ];
+
+    const state = {
+      days: [],
+      problems: [],
+      solved: new Set(),
+      drafts: {},
+      view: "overview",      // 'overview' | 'ppt' | 'practice'
+      currentDay: Number(localStorage.getItem("lc3_day") || 1),
+      currentPid: null,
+      slideIdx: 0,
+      peekSlideIdx: 0,
+      edMode: "code",
+      activeTblIdx: 0,
+      activeCaseIdx: 0,
+      fontSize: Number(localStorage.getItem("lc3_font") || 14),
+      timerSec: 0,
+      timerOn: false,
+      timerInt: null,
+      saveTimer: null,
+      blkPool: [],
+      blkPlaced: [],
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    function toast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      $("toastBox").appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 200ms";
+        setTimeout(() => el.remove(), 220);
+      }, 2000);
+    }
+
+    function md(src) {
+      const lines = (src || "").split("\n");
+      let html = "", ul = false;
+      for (const raw of lines) {
+        const l = raw.trim();
+        if (!l) { if (ul) { html += "</ul>"; ul = false; } continue; }
+        const f = esc(l)
+          .replace(/`([^`]+)`/g, "<code>$1</code>")
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        if (l.startsWith("- ")) {
+          if (!ul) { html += "<ul>"; ul = true; }
+          html += `<li>${f.slice(2)}</li>`;
+        } else {
+          if (ul) { html += "</ul>"; ul = false; }
+          html += `<p>${f}</p>`;
+        }
+      }
+      if (ul) html += "</ul>";
+      return html;
+    }
+
+    // ================= Syntax Highlighting =================
+    const SQL_KW = new Set(["SELECT","FROM","WHERE","AND","OR","NOT","IN","BETWEEN","LIKE","IS","NULL","ORDER","BY","ASC","DESC","LIMIT","GROUP","HAVING","AS","DISTINCT","INNER","LEFT","RIGHT","CROSS","JOIN","ON","UNION","ALL","CASE","WHEN","THEN","ELSE","END","WITH","OVER","PARTITION","ROWS","UNBOUNDED","PRECEDING","CURRENT","ROW"]);
+    const SQL_FN = new Set(["COUNT","SUM","AVG","MAX","MIN","ROUND","COALESCE","NULLIF","CAST","DATE","JULIANDAY","ROW_NUMBER","RANK","DENSE_RANK","LAG","LEAD"]);
+    const PY_KW = new Set(["def","return","if","elif","else","for","while","in","not","and","or","is","None","True","False","import","from","as","pass","break","continue","class","lambda"]);
+    const PY_FN = new Set(["len","range","enumerate","max","min","sum","sorted","list","dict","set","int","str","float","print","Counter","defaultdict","deque","heapq"]);
+
+    function hl(code, lang) {
+      const re = lang === "sql"
+        ? /(--[^\n]*|'(?:''|[^'])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g
+        : /(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+      let out = "", idx = 0, m;
+      while ((m = re.exec(code)) !== null) {
+        out += esc(code.slice(idx, m.index));
+        const t = m[0];
+        if ((lang === "sql" && t.startsWith("--")) || (lang === "python" && t.startsWith("#"))) out += `<span class="tok-cmt">${esc(t)}</span>`;
+        else if (t[0] === "'" || t[0] === '"') out += `<span class="tok-str">${esc(t)}</span>`;
+        else if (/^\d/.test(t)) out += `<span class="tok-num">${esc(t)}</span>`;
+        else if (lang === "sql") {
+          const u = t.toUpperCase();
+          out += SQL_KW.has(u) ? `<span class="tok-kw">${esc(t)}</span>` : SQL_FN.has(u) ? `<span class="tok-fn">${esc(t)}</span>` : esc(t);
+        } else {
+          out += PY_KW.has(t) ? `<span class="tok-kw">${esc(t)}</span>` : PY_FN.has(t) ? `<span class="tok-fn">${esc(t)}</span>` : esc(t);
+        }
+        idx = re.lastIndex;
+      }
+      return out + esc(code.slice(idx)) + "\n";
+    }
+
+    function syncEd() {
+      const ta = $("edTa"), p = curProblem();
+      $("edHl").innerHTML = hl(ta.value, p ? p.type : "sql");
+      const n = Math.max(1, ta.value.split("\n").length);
+      let s = "";
+      for (let i = 1; i <= n; i++) s += i + "\n";
+      $("gutter").textContent = s;
+      $("edHl").scrollTop = ta.scrollTop;
+      $("edHl").scrollLeft = ta.scrollLeft;
+      $("gutter").scrollTop = ta.scrollTop;
+    }
+
+    function applyFont() {
+      const sz = state.fontSize + "px";
+      $("edTa").style.fontSize = sz;
+      $("edHl").style.fontSize = sz;
+      $("gutter").style.fontSize = sz;
+      localStorage.setItem("lc3_font", String(state.fontSize));
+    }
+
+    function insertAt(text) {
+      if (state.edMode === "blocks") {
+        state.blkPlaced.push({ id: "c" + Date.now(), text: text.trim(), kind: "id" });
+        renderBlocks();
+        syncBlocks();
+        return;
+      }
+      const ta = $("edTa"), s = ta.selectionStart, e = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + text + ta.value.slice(e);
+      ta.selectionStart = ta.selectionEnd = s + text.length;
+      ta.focus();
+      syncEd();
+      scheduleSave();
+    }
+
+    // ================= Helpers =================
+    function curDayObj() { return state.days.find((d) => d.day === state.currentDay) || state.days[0]; }
+    function dayProblems(dayNum) { return state.problems.filter((p) => (p.day || 1) === dayNum); }
+    function curProblem() { return state.problems.find((p) => p.id === state.currentPid) || null; }
+
+    function updateProgressHeaders() {
+      const total = state.problems.length;
+      const done = state.problems.filter((p) => state.solved.has(p.id)).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      $("navSolved").textContent = done;
+      $("navTotal").textContent = total;
+      $("ovProgText").textContent = `已完成 ${done} / ${total} 题`;
+      $("ovProgFill").style.width = pct + "%";
+      $("ovProgPct").textContent = pct + "%";
+
+      const d = curDayObj();
+      if (d) $("curDayLabel").textContent = `Day ${d.day} · ${d.title.split("：")[0].split("+")[0].trim()}`;
+
+      // Resume button targets first day with unsolved problems
+      let nextDay = 1;
+      for (const day of state.days) {
+        const list = dayProblems(day.day);
+        if (list.some((p) => !state.solved.has(p.id))) { nextDay = day.day; break; }
+      }
+      $("btnResume").textContent = done === 0 ? "开始 Day 1 学习 →" : `继续 Day ${nextDay} →`;
+      $("btnResume").onclick = () => selectDay(nextDay, done === 0 ? "ppt" : "practice");
+    }
+
+    function renderDayDropdown() {
+      $("dayMenu").innerHTML = state.days.map((d) => {
+        const list = dayProblems(d.day);
+        const done = list.filter((p) => state.solved.has(p.id)).length;
+        const allOk = list.length > 0 && done === list.length;
+        return `
+          <div class="day-menu-item ${d.day === state.currentDay ? "active" : ""}" data-pick-day="${d.day}">
+            <div class="dm-left">
+              <div class="dm-tag">DAY ${String(d.day).padStart(2, "0")} · ${d.slide_count} 页 PPT</div>
+              <div class="dm-title">${esc(d.title)}</div>
+            </div>
+            <span class="dm-prog ${allOk ? "done" : ""}">${done}/${list.length}</span>
+          </div>`;
+      }).join("");
+      $("dayMenu").querySelectorAll("[data-pick-day]").forEach((el) => {
+        el.addEventListener("click", () => {
+          $("dayMenu").classList.remove("open");
+          selectDay(Number(el.dataset.pickDay), state.view === "overview" ? "ppt" : state.view);
+        });
+      });
+    }
+
+    // ================= VIEW 1: 10-Day Overview =================
+    function renderOverview() {
+      updateProgressHeaders();
+      $("daysGrid").innerHTML = state.days.map((d) => {
+        const list = dayProblems(d.day);
+        const done = list.filter((p) => state.solved.has(p.id)).length;
+        const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+        const allOk = list.length > 0 && done === list.length;
+        const sqlCnt = list.filter((p) => p.type === "sql").length;
+        const pyCnt = list.filter((p) => p.type === "python").length;
+        const mix = [sqlCnt ? `${sqlCnt} SQL` : "", pyCnt ? `${pyCnt} Python` : ""].filter(Boolean).join(" · ");
+        return `
+          <article class="day-card ${d.day === state.currentDay ? "current-day" : ""}">
+            <div class="dc-top">
+              <span class="dc-num">DAY ${String(d.day).padStart(2, "0")}</span>
+              <span class="dc-status ${allOk ? "done" : ""}">${allOk ? "已完成" : `${done} / ${list.length}`}</span>
+            </div>
+            <h2 class="dc-title">${esc(d.title)}</h2>
+            <p class="dc-sub">${esc(d.summary || d.subtitle)}</p>
+            <div class="dc-bar"><div class="dc-bar-in" style="width:${pct}%"></div></div>
+            <div class="dc-foot">
+              <span class="dc-meta">${d.slide_count} 页 PPT · ${mix}</span>
+              <div class="dc-actions">
+                <button class="btn" data-go-ppt="${d.day}" style="height:28px; font-size:12px;">打开教材</button>
+                <button class="btn btn-primary" data-go-prac="${d.day}" style="height:28px; font-size:12px;">进入练习 →</button>
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+
+      $("daysGrid").querySelectorAll("[data-go-ppt]").forEach((b) => {
+        b.addEventListener("click", () => selectDay(Number(b.dataset.goPpt), "ppt"));
+      });
+      $("daysGrid").querySelectorAll("[data-go-prac]").forEach((b) => {
+        b.addEventListener("click", () => selectDay(Number(b.dataset.goPrac), "practice"));
+      });
+    }
+
+    // ================= VIEW 2: In-App PPT Viewer =================
+    function renderPptView() {
+      const d = curDayObj();
+      if (!d) return;
+      const slides = d.slides || [];
+      if (state.slideIdx >= slides.length) state.slideIdx = 0;
+
+      $("pptDayPill").textContent = `DAY ${String(d.day).padStart(2, "0")}`;
+      $("pptHeaderTitle").textContent = d.title;
+      $("pptPageCount").textContent = slides.length
+        ? `${String(state.slideIdx + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`
+        : "暂无预览页";
+
+      $("btnSlidePrev").disabled = state.slideIdx <= 0;
+      $("btnSlideNext").disabled = state.slideIdx >= slides.length - 1;
+      $("slideMainImg").src = slides[state.slideIdx] || "";
+
+      $("pptStrip").innerHTML = slides
+        .map((url, idx) => `<div class="thumb ${idx === state.slideIdx ? "active" : ""}" data-sidx="${idx}"><img src="${url}" loading="lazy" alt="第${idx + 1}页" /></div>`)
+        .join("");
+      $("pptStrip").querySelectorAll("[data-sidx]").forEach((el) => {
+        el.addEventListener("click", () => {
+          state.slideIdx = Number(el.dataset.sidx);
+          renderPptView();
+        });
+      });
+
+      const list = dayProblems(d.day);
+      $("btnPptToPractice").textContent = `开始今日 ${list.length} 道练习 →`;
+    }
+
+    async function openNativePpt(dayNum) {
+      try {
+        const r = await fetch("/api/open-ppt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ day: dayNum }),
+        });
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error || "打开失败");
+        toast(`已在 PowerPoint 中打开 Day ${dayNum} 课件`);
+      } catch (e) {
+        toast("无法打开原文件：" + e.message);
+      }
+    }
+
+    // ================= VIEW 3: Distraction-Free Practice Studio =================
+    function renderDayRibbon() {
+      const list = dayProblems(state.currentDay);
+      $("dayExTabs").innerHTML = list.map((p, i) => {
+        const ok = state.solved.has(p.id);
+        return `
+          <button class="ex-tab ${p.id === state.currentPid ? "active" : ""}" data-pid="${esc(p.id)}">
+            <span class="ex-dot ${ok ? "solved" : ""}"></span>
+            <span>${i + 1}. ${esc(p.title)}</span>
+            <span class="micro-tag ${p.type === "sql" ? "mt-sql" : "mt-py"}">${p.type === "sql" ? "SQL" : "PY"}</span>
+          </button>`;
+      }).join("");
+      $("dayExTabs").querySelectorAll("[data-pid]").forEach((b) => {
+        b.addEventListener("click", () => openProblem(b.dataset.pid));
+      });
+    }
+
+    function renderProblemLeft() {
+      const p = curProblem();
+      if (!p) return;
+      const ok = state.solved.has(p.id);
+
+      let tblHtml = "";
+      if (p.type === "sql" && p.tables && p.tables.length) {
+        if (state.activeTblIdx >= p.tables.length) state.activeTblIdx = 0;
+        const tbl = p.tables[state.activeTblIdx];
+        const tabs = p.tables
+          .map((t, i) => `<button class="tbl-tab ${i === state.activeTblIdx ? "active" : ""}" data-ti="${i}">${esc(t.name)} (${t.rows.length})</button>`)
+          .join("");
+        const ths = tbl.columns.map((c) => `<th data-col="${esc(c)}" title="点击插入列名">${esc(c)}</th>`).join("");
+        const trs = tbl.rows.map((r) => `<tr>${r.map((c) => {
+          const s = c === null ? "NULL" : String(c);
+          return `<td class="${s === "cancelled" ? "muted-cancel" : ""}">${esc(s)}</td>`;
+        }).join("")}</tr>`).join("");
+        tblHtml = `
+          <div class="data-sec">
+            <div class="sec-head">
+              <span class="sec-label">数据表</span>
+              <span class="sec-hint">点击列名直接插入代码</span>
+            </div>
+            <div class="tbl-tabs">${tabs}</div>
+            <div class="tbl-box"><table class="calm-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>
+          </div>`;
+      }
+
+      $("problemScroll").innerHTML = `
+        <div class="p-meta-row">
+          <span class="quiet-badge">Day ${String(p.day || 1).padStart(2, "0")}</span>
+          <span class="micro-tag ${p.type === "sql" ? "mt-sql" : "mt-py"}">${p.type === "sql" ? "SQL" : "Python"}</span>
+          <span class="quiet-badge">${esc(p.difficulty || "练习")}</span>
+          ${ok ? `<span class="quiet-badge ok">✓ 已通过</span>` : ""}
+        </div>
+        <h1 class="p-title">${esc(p.title)}</h1>
+        <div class="prose">${md(p.description)}</div>
+        ${tblHtml}
+        <div class="disclosure-group">
+          <details class="disclosure">
+            <summary><span>思路提示</span><span style="color:var(--ink-3); font-size:11px;">展开</span></summary>
+            <div class="disclosure-body">${md(p.hint || "先拆解输入与输出要求，再一步步写出最小可运行查询。")}</div>
+          </details>
+          <details class="disclosure">
+            <summary><span>参考答案</span><span style="color:var(--ink-3); font-size:11px;">展开</span></summary>
+            <div class="disclosure-body">
+              <pre class="ref-code">${hl(p.solution || "", p.type)}</pre>
+              <div style="margin-top:8px; display:flex; justify-content:flex-end;">
+                <button class="btn" id="btnApplyRef" style="height:26px; font-size:12px;">填入编辑器</button>
+              </div>
+            </div>
+          </details>
+        </div>
+      `;
+
+      $("problemScroll").querySelectorAll("[data-ti]").forEach((b) => {
+        b.addEventListener("click", () => { state.activeTblIdx = Number(b.dataset.ti); renderProblemLeft(); });
+      });
+      $("problemScroll").querySelectorAll("th[data-col]").forEach((th) => {
+        th.addEventListener("click", () => { insertAt(th.dataset.col); toast(`已插入 ${th.dataset.col}`); });
+      });
+      const applyBtn = $("btnApplyRef");
+      if (applyBtn) {
+        applyBtn.addEventListener("click", () => {
+          setEdMode("code");
+          $("edTa").value = p.solution || "";
+          syncEd();
+          scheduleSave();
+          toast("已填入参考代码");
+        });
+      }
+    }
+
+    // ================= Calm SQL Block Assist =================
+    function buildSqlBlocks(sql) {
+      let s = (sql || "").replace(/--[^\n]*/g, "").replace(/;/g, "").trim();
+      const multi = ["ORDER BY","GROUP BY","LEFT JOIN","INNER JOIN","PARTITION BY","IS NOT NULL","IS NULL","UNION ALL","ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW"];
+      const map = [];
+      multi.forEach((mw, i) => {
+        s = s.replace(new RegExp(mw.replace(/\s+/g, "\\s+"), "gi"), () => {
+          const k = `__M${i}_${map.length}__`;
+          map.push([k, mw]);
+          return ` ${k} `;
+        });
+      });
+      const raw = s.match(/'[^']*'|>=|<=|<>|!=|\|\||[(),*=><+-]|[A-Za-z0-9_.\u4e00-\u9fa5]+/g) || [];
+      const items = raw.map((tok, idx) => {
+        const hit = map.find(([k]) => k === tok);
+        const text = hit ? hit[1] : tok;
+        const u = text.toUpperCase();
+        const kind = (hit || SQL_KW.has(u) || SQL_FN.has(u)) ? "kw" : (text[0] === "'" || /^\d/.test(text)) ? "val" : "id";
+        return { id: "k" + idx, text, kind };
+      });
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = (i * 7 + 3) % (i + 1);
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      return items;
+    }
+
+    function syncBlocks() {
+      let out = "";
+      state.blkPlaced.forEach((it, i) => {
+        if (it.nl) { out += "\n"; return; }
+        const prev = i > 0 ? state.blkPlaced[i - 1] : null;
+        const tight = it.text === "," || it.text === ")" || (prev && (prev.nl || prev.text === "("));
+        if (out && !out.endsWith("\n") && !tight) out += " ";
+        out += it.text;
+      });
+      $("edTa").value = out + (out.trim() ? ";" : "");
+      syncEd();
+      scheduleSave();
+    }
+
+    function renderBlocks() {
+      const used = new Set(state.blkPlaced.filter((x) => !x.nl).map((x) => x.id));
+      const tray = $("blkTray");
+      if (!state.blkPlaced.length) {
+        tray.classList.remove("filled");
+        tray.innerHTML = `<span style="font-size:12.5px; color:var(--ink-3); margin:auto;">点击下方词块依次拼接 SQL 语句</span>`;
+      } else {
+        tray.classList.add("filled");
+        tray.innerHTML = state.blkPlaced.map((it, idx) =>
+          it.nl ? `<div style="flex-basis:100%; height:0;"></div>` : `<span class="chip ${it.kind}" data-rm="${idx}">${esc(it.text)}</span>`
+        ).join("");
+        tray.querySelectorAll("[data-rm]").forEach((el) => {
+          el.addEventListener("click", () => { state.blkPlaced.splice(Number(el.dataset.rm), 1); renderBlocks(); syncBlocks(); });
+        });
+      }
+      $("blkPool").innerHTML = state.blkPool
+        .map((b) => `<span class="chip ${b.kind} ${used.has(b.id) ? "used" : ""}" data-add="${b.id}">${esc(b.text)}</span>`)
+        .join("");
+      $("blkPool").querySelectorAll("[data-add]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const b = state.blkPool.find((x) => x.id === el.dataset.add);
+          if (b) { state.blkPlaced.push(b); renderBlocks(); syncBlocks(); }
+        });
+      });
+    }
+
+    function setEdMode(mode) {
+      const p = curProblem();
+      if (!p || p.type !== "sql") mode = "code";
+      state.edMode = mode;
+      document.querySelectorAll("[data-edmode]").forEach((b) => b.classList.toggle("active", b.dataset.edmode === mode));
+      $("editorShell").classList.toggle("hidden", mode !== "code");
+      $("blockAssist").classList.toggle("active", mode === "blocks");
+      if (mode === "blocks") renderBlocks(); else syncEd();
+    }
+
+    function openProblem(pid) {
+      const p = state.problems.find((x) => x.id === pid);
+      if (!p) return;
+      state.currentPid = pid;
+      state.currentDay = p.day || 1;
+      state.activeTblIdx = 0;
+      state.activeCaseIdx = 0;
+      localStorage.setItem("lc3_day", String(state.currentDay));
+
+      $("edLangLabel").textContent = p.type === "sql" ? "SQL · SQLite 3.49" : "Python 3.12";
+      $("sqlModeSeg").style.display = p.type === "sql" ? "inline-flex" : "none";
+      state.blkPool = p.type === "sql" ? buildSqlBlocks(p.solution) : [];
+      state.blkPlaced = [];
+      setEdMode("code");
+
+      const draft = state.drafts[pid];
+      $("edTa").value = draft !== undefined ? draft : (p.starter_code || "");
+      syncEd();
+
+      updateProgressHeaders();
+      renderDayDropdown();
+      renderDayRibbon();
+      renderProblemLeft();
+
+      $("elapsedLabel").textContent = "";
+      $("consoleScroll").innerHTML = `<div class="empty-console">编写完成后按 Ctrl + Enter 即可实时运行并校验结果</div>`;
+    }
+
+    function selectDay(dayNum, targetView = "ppt") {
+      state.currentDay = dayNum;
+      state.slideIdx = 0;
+      localStorage.setItem("lc3_day", String(dayNum));
+      const list = dayProblems(dayNum);
+      if (!list.some((p) => p.id === state.currentPid) && list.length) {
+        state.currentPid = list[0].id;
+      }
+      setView(targetView);
+      if (targetView === "practice" && state.currentPid) openProblem(state.currentPid);
+    }
+
+    function setView(v) {
+      state.view = v;
+      $("viewOverview").classList.toggle("active", v === "overview");
+      $("viewPpt").classList.toggle("active", v === "ppt");
+      $("viewPractice").classList.toggle("active", v === "practice");
+      document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
+      updateProgressHeaders();
+      renderDayDropdown();
+      if (v === "overview") renderOverview();
+      else if (v === "ppt") renderPptView();
+      else if (v === "practice") {
+        const list = dayProblems(state.currentDay);
+        if (!state.currentPid || !list.some((p) => p.id === state.currentPid)) {
+          if (list.length) openProblem(list[0].id);
+        } else {
+          openProblem(state.currentPid);
+        }
+      }
+    }
+
+    // ================= Judge Console Rendering =================
+    function tblHtmlResult(obj, cmp = null) {
+      if (!obj || !obj.headers || !obj.headers.length) return `<div style="padding:10px; color:var(--ink-3); font-size:12px;">（无返回列）</div>`;
+      const ths = obj.headers.map((h) => `<th>${esc(h)}</th>`).join("");
+      const trs = obj.rows.length
+        ? obj.rows.map((r, ri) => {
+            const er = cmp && cmp.rows ? cmp.rows[ri] : null;
+            return `<tr>${r.map((c, ci) => {
+              const s = c === null ? "NULL" : String(c);
+              let diff = "";
+              if (er && ci < er.length) {
+                const ev = er[ci];
+                const eq = (c === null && ev === null) ||
+                  (typeof c === "number" && typeof ev === "number" && Math.abs(c - ev) < 1e-4) ||
+                  String(c) === String(ev);
+                if (!eq) diff = "cell-diff";
+              }
+              return `<td class="${diff}">${esc(s)}</td>`;
+            }).join("")}</tr>`;
+          }).join("")
+        : `<tr><td colspan="${obj.headers.length}" style="text-align:center; color:var(--ink-3);">(0 行)</td></tr>`;
+      return `<div class="tbl-box"><table class="calm-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+    }
+
+    function nextActionButton() {
+      const list = dayProblems(state.currentDay);
+      const idx = list.findIndex((p) => p.id === state.currentPid);
+      if (idx >= 0 && idx < list.length - 1) {
+        return `<button class="btn btn-primary" id="btnGoNext" data-next-pid="${esc(list[idx + 1].id)}">下一题 →</button>`;
+      }
+      if (state.currentDay < state.days.length) {
+        return `<button class="btn btn-primary" id="btnGoNext" data-next-day="${state.currentDay + 1}">进入 Day ${state.currentDay + 1} →</button>`;
+      }
+      return `<button class="btn" id="btnGoNext" data-next-ov="1">返回课程总览</button>`;
+    }
+
+    function renderJudge(res) {
+      const p = curProblem();
+      $("elapsedLabel").textContent = res.elapsed_ms !== undefined ? `${res.elapsed_ms} ms` : "";
+
+      if (p.type === "sql") {
+        let html = "";
+        if (res.status === "accepted") {
+          html += `<div class="verdict v-ok"><div><div class="v-head">✓ 通过 (Accepted)</div><div class="v-msg">查询结果与预期完全一致。</div></div>${nextActionButton()}</div>`;
+        } else if (res.status === "wrong_answer") {
+          html += `<div class="verdict v-err"><div><div class="v-head">结果与预期不符</div><div class="v-msg">${esc(res.diff_reason || "请对比下方输出差异。")}</div></div></div>`;
+        } else if (res.status === "ran") {
+          html += `<div class="verdict v-neutral"><div><div class="v-head">试运行完成 · ${res.actual.rows.length} 行</div><div class="v-msg">核对无误后点击「提交判题」记录进度。</div></div></div>`;
+        } else {
+          html += `<div class="verdict v-warn"><div><div class="v-head">SQL 执行报错</div></div></div><pre class="err-block">${esc(res.error || "未知错误")}</pre>`;
+          if (res.friendly_tip) html += `<div class="tip-strip">${esc(res.friendly_tip)}</div>`;
+        }
+        if (res.warning_tip) html += `<div class="tip-strip">${esc(res.warning_tip)}</div>`;
+        if (res.actual) {
+          html += `<div class="cmp-grid">
+            <div><div class="cap-row"><span>你的输出</span><span>${res.actual.rows.length} 行</span></div>${tblHtmlResult(res.actual, res.status === "wrong_answer" ? res.expected : null)}</div>
+            <div><div class="cap-row"><span>预期输出</span><span>${res.expected.rows.length} 行</span></div>${tblHtmlResult(res.expected)}</div>
+          </div>`;
+        }
+        $("consoleScroll").innerHTML = html;
+      } else {
+        let html = "";
+        if (res.status === "accepted") {
+          html += `<div class="verdict v-ok"><div><div class="v-head">✓ 全部通过 (${res.results.length} / ${res.results.length})</div><div class="v-msg">所有测试用例验证成功。</div></div>${nextActionButton()}</div>`;
+        } else if (res.status === "wrong_answer") {
+          const n = res.results.filter((r) => r.passed).length;
+          html += `<div class="verdict v-err"><div><div class="v-head">未通过 (${n} / ${res.results.length})</div><div class="v-msg">选择下方失败用例检查输入与输出差异。</div></div></div>`;
+        } else {
+          html += `<div class="verdict v-warn"><div><div class="v-head">${res.status === "timeout" ? "运行超时" : "运行报错"}</div></div></div><pre class="err-block">${esc(res.error || "未知错误")}</pre>`;
+        }
+        if (res.results && res.results.length) {
+          if (state.activeCaseIdx >= res.results.length) state.activeCaseIdx = 0;
+          const cur = res.results[state.activeCaseIdx];
+          html += `<div class="case-row">${res.results.map((r, i) =>
+            `<button class="case-pill ${r.passed ? "pass" : "fail"} ${i === state.activeCaseIdx ? "active" : ""}" data-ci="${i}">${r.passed ? "✓" : "✕"} 用例 ${r.case}</button>`
+          ).join("")}</div>
+          <div style="margin-bottom:8px;"><div class="cap-row"><span>输入</span></div><div class="io-pre">${esc(JSON.stringify(cur.input))}</div></div>
+          ${cur.stdout ? `<div style="margin-bottom:8px;"><div class="cap-row"><span>标准输出</span></div><div class="io-pre">${esc(cur.stdout)}</div></div>` : ""}
+          ${cur.error ? `<pre class="err-block">${esc(cur.error)}</pre>` : `
+            <div class="cmp-grid">
+              <div><div class="cap-row"><span>你的输出</span></div><div class="io-pre">${esc(JSON.stringify(cur.actual))}</div></div>
+              <div><div class="cap-row"><span>预期输出</span></div><div class="io-pre">${esc(JSON.stringify(cur.expected))}</div></div>
+            </div>`}`;
+        }
+        $("consoleScroll").innerHTML = html;
+        $("consoleScroll").querySelectorAll("[data-ci]").forEach((b) => {
+          b.addEventListener("click", () => { state.activeCaseIdx = Number(b.dataset.ci); renderJudge(res); });
+        });
+      }
+
+      const nb = $("btnGoNext");
+      if (nb) {
+        nb.addEventListener("click", () => {
+          if (nb.dataset.nextPid) openProblem(nb.dataset.nextPid);
+          else if (nb.dataset.nextDay) selectDay(Number(nb.dataset.nextDay), "ppt");
+          else setView("overview");
+        });
+      }
+    }
+
+    // ================= API =================
+    async function loadAll(preserve = false) {
+      const r = await fetch("/api/problems");
+      const d = await r.json();
+      state.days = d.days || [];
+      state.problems = d.problems || [];
+      state.solved = new Set(d.solved || []);
+      state.drafts = d.drafts || {};
+      if (!preserve) {
+        setView("overview");
+      } else {
+        updateProgressHeaders();
+        renderDayDropdown();
+        if (state.view === "overview") renderOverview();
+        else if (state.view === "ppt") renderPptView();
+        else { renderDayRibbon(); renderProblemLeft(); }
+      }
+    }
+
+    function scheduleSave() {
+      const p = curProblem();
+      if (!p) return;
+      state.drafts[p.id] = $("edTa").value;
+      $("saveState").textContent = "输入中";
+      clearTimeout(state.saveTimer);
+      state.saveTimer = setTimeout(async () => {
+        try {
+          await fetch("/api/save", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ problem_id: p.id, code: $("edTa").value }),
+          });
+          $("saveState").textContent = "已保存";
+        } catch {}
+      }, 500);
+    }
+
+    async function runCode(mode) {
+      const p = curProblem();
+      if (!p) return;
+      $("consoleScroll").innerHTML = `<div class="empty-console">正在执行...</div>`;
+      try {
+        const r = await fetch("/api/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ problem_id: p.id, code: $("edTa").value, mode }),
+        });
+        const res = await r.json();
+        if (res.solved) state.solved = new Set(res.solved);
+        state.drafts[p.id] = $("edTa").value;
+        if (p.type === "python" && res.results) {
+          const fi = res.results.findIndex((x) => !x.passed);
+          state.activeCaseIdx = fi >= 0 ? fi : 0;
+        }
+        renderJudge(res);
+        updateProgressHeaders();
+        renderDayDropdown();
+        renderDayRibbon();
+        renderProblemLeft();
+      } catch (e) {
+        $("consoleScroll").innerHTML = `<pre class="err-block">连接本地服务失败：${esc(e.message)}</pre>`;
+      }
+    }
+
+    // ================= Quick-Peek PPT Modal =================
+    function renderPeek() {
+      const d = curDayObj();
+      if (!d || !d.slides.length) { toast("本课暂无预览页"); return; }
+      if (state.peekSlideIdx >= d.slides.length) state.peekSlideIdx = 0;
+      $("peekTitle").textContent = `Day ${d.day} · ${d.title}`;
+      $("peekCounter").textContent = `${String(state.peekSlideIdx + 1).padStart(2, "0")} / ${String(d.slides.length).padStart(2, "0")}`;
+      $("peekImg").src = d.slides[state.peekSlideIdx];
+      $("btnPeekPrev").disabled = state.peekSlideIdx <= 0;
+      $("btnPeekNext").disabled = state.peekSlideIdx >= d.slides.length - 1;
+    }
+
+    // ================= Cmd+K Palette =================
+    function renderCmd() {
+      const q = $("cmdInput").value.trim().toLowerCase();
+      const list = state.problems.filter((p) => !q || `day ${p.day} ${p.title} ${p.type} ${p.difficulty}`.toLowerCase().includes(q));
+      $("cmdList").innerHTML = list.map((p) => {
+        const ok = state.solved.has(p.id);
+        return `
+          <div class="pal-item" data-cpid="${esc(p.id)}">
+            <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+              <span class="ex-dot ${ok ? "solved" : ""}"></span>
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-3);">D${String(p.day || 1).padStart(2, "0")}</span>
+              <span style="font-size:13px; font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(p.title)}</span>
+            </div>
+            <span class="micro-tag ${p.type === "sql" ? "mt-sql" : "mt-py"}">${p.type.toUpperCase()}</span>
+          </div>`;
+      }).join("");
+      $("cmdList").querySelectorAll("[data-cpid]").forEach((el) => {
+        el.addEventListener("click", () => {
+          $("cmdOverlay").classList.remove("open");
+          state.currentPid = el.dataset.cpid;
+          const p = curProblem();
+          if (p) state.currentDay = p.day || 1;
+          setView("practice");
+        });
+      });
+    }
+
+    // ================= Events & Resizers =================
+    const ta = $("edTa");
+    ta.addEventListener("input", () => { syncEd(); scheduleSave(); });
+    ta.addEventListener("scroll", () => {
+      $("edHl").scrollTop = ta.scrollTop;
+      $("edHl").scrollLeft = ta.scrollLeft;
+      $("gutter").scrollTop = ta.scrollTop;
+    });
+    ta.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runCode(e.shiftKey ? "run" : "submit"); return; }
+      if (e.key === "Tab") { e.preventDefault(); insertAt("    "); return; }
+      if (e.key === "Enter") {
+        const st = ta.selectionStart, ls = ta.value.lastIndexOf("\n", st - 1) + 1;
+        const line = ta.value.slice(ls, st);
+        let ind = (line.match(/^(\s*)/) || ["", ""])[1];
+        const p = curProblem();
+        if (p && p.type === "python" && line.trimEnd().endsWith(":")) ind += "    ";
+        if (ind) { e.preventDefault(); insertAt("\n" + ind); }
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        $("cmdOverlay").classList.add("open");
+        $("cmdInput").value = "";
+        renderCmd();
+        setTimeout(() => $("cmdInput").focus(), 20);
+      } else if (e.key === "Escape") {
+        $("cmdOverlay").classList.remove("open");
+        $("peekOverlay").classList.remove("open");
+        $("importOverlay").classList.remove("open");
+        $("dayMenu").classList.remove("open");
+      } else if (state.view === "ppt" && !$("cmdOverlay").classList.contains("open")) {
+        const d = curDayObj();
+        if (!d) return;
+        if (e.key === "ArrowLeft" && state.slideIdx > 0) { state.slideIdx--; renderPptView(); }
+        if (e.key === "ArrowRight" && state.slideIdx < d.slides.length - 1) { state.slideIdx++; renderPptView(); }
+      } else if ($("peekOverlay").classList.contains("open")) {
+        const d = curDayObj();
+        if (!d) return;
+        if (e.key === "ArrowLeft" && state.peekSlideIdx > 0) { state.peekSlideIdx--; renderPeek(); }
+        if (e.key === "ArrowRight" && state.peekSlideIdx < d.slides.length - 1) { state.peekSlideIdx++; renderPeek(); }
+      }
+    });
+
+    (function () {
+      let dv = false, dh = false;
+      $("resizerV").addEventListener("mousedown", () => { dv = true; $("resizerV").classList.add("dragging"); document.body.style.cursor = "col-resize"; });
+      $("resizerH").addEventListener("mousedown", () => { dh = true; $("resizerH").classList.add("dragging"); document.body.style.cursor = "row-resize"; });
+      window.addEventListener("mousemove", (e) => {
+        if (dv) {
+          const r = $("studioSplit").getBoundingClientRect();
+          $("leftPane").style.width = `${Math.max(28, Math.min(64, ((e.clientX - r.left) / r.width) * 100))}%`;
+        }
+        if (dh) {
+          const r = $("rightPane").getBoundingClientRect();
+          $("editorArea").style.height = `${Math.max(28, Math.min(76, ((e.clientY - r.top) / r.height) * 100))}%`;
+        }
+      });
+      window.addEventListener("mouseup", () => {
+        dv = dh = false;
+        $("resizerV").classList.remove("dragging");
+        $("resizerH").classList.remove("dragging");
+        document.body.style.cursor = "";
+      });
+    })();
+
+    // Navigation & Buttons
+    $("btnHome").addEventListener("click", () => setView("overview"));
+    document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+    $("btnDayDrop").addEventListener("click", (e) => { e.stopPropagation(); $("dayMenu").classList.toggle("open"); });
+    document.addEventListener("click", () => $("dayMenu").classList.remove("open"));
+
+    $("btnSlidePrev").addEventListener("click", () => { if (state.slideIdx > 0) { state.slideIdx--; renderPptView(); } });
+    $("btnSlideNext").addEventListener("click", () => { const d = curDayObj(); if (d && state.slideIdx < d.slides.length - 1) { state.slideIdx++; renderPptView(); } });
+    $("btnOpenNativePpt").addEventListener("click", () => openNativePpt(state.currentDay));
+    $("btnPptToPractice").addEventListener("click", () => selectDay(state.currentDay, "practice"));
+
+    $("btnPeekPpt").addEventListener("click", () => { state.peekSlideIdx = 0; renderPeek(); $("peekOverlay").classList.add("open"); });
+    $("btnClosePeek").addEventListener("click", () => $("peekOverlay").classList.remove("open"));
+    $("peekOverlay").addEventListener("click", (e) => { if (e.target === $("peekOverlay")) $("peekOverlay").classList.remove("open"); });
+    $("btnPeekPrev").addEventListener("click", () => { if (state.peekSlideIdx > 0) { state.peekSlideIdx--; renderPeek(); } });
+    $("btnPeekNext").addEventListener("click", () => { const d = curDayObj(); if (d && state.peekSlideIdx < d.slides.length - 1) { state.peekSlideIdx++; renderPeek(); } });
+    $("btnPeekNative").addEventListener("click", () => openNativePpt(state.currentDay));
+
+    $("btnRun").addEventListener("click", () => runCode("run"));
+    $("btnSubmit").addEventListener("click", () => runCode("submit"));
+    $("btnReset").addEventListener("click", () => {
+      const p = curProblem();
+      if (!p) return;
+      $("edTa").value = p.starter_code || "";
+      syncEd();
+      state.blkPlaced = [];
+      if (state.edMode === "blocks") renderBlocks();
+      scheduleSave();
+      toast("已重置代码");
+    });
+    $("btnFontSm").addEventListener("click", () => { state.fontSize = Math.max(12, state.fontSize - 1); applyFont(); });
+    $("btnFontLg").addEventListener("click", () => { state.fontSize = Math.min(20, state.fontSize + 1); applyFont(); });
+    document.querySelectorAll("[data-edmode]").forEach((b) => b.addEventListener("click", () => setEdMode(b.dataset.edmode)));
+    $("btnBlkNl").addEventListener("click", () => { state.blkPlaced.push({ nl: true }); renderBlocks(); syncBlocks(); });
+    $("btnBlkUndo").addEventListener("click", () => { state.blkPlaced.pop(); renderBlocks(); syncBlocks(); });
+    $("btnBlkClr").addEventListener("click", () => { state.blkPlaced = []; renderBlocks(); syncBlocks(); });
+
+    // Theme Cycle (纸白 -> 暖纸 -> 暗夜)
+    function applyTheme(id) {
+      const t = THEMES.find((x) => x.id === id) || THEMES[0];
+      document.documentElement.setAttribute("data-theme", t.id);
+      $("themeName").textContent = t.label;
+      localStorage.setItem("lc3_theme", t.id);
+    }
+    applyTheme(localStorage.getItem("lc3_theme") || "paper");
+    $("btnCycleTheme").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const i = THEMES.findIndex((x) => x.id === cur);
+      applyTheme(THEMES[(i + 1) % THEMES.length].id);
+    });
+
+    // Timer
+    $("btnTimer").addEventListener("click", () => {
+      state.timerOn = !state.timerOn;
+      if (state.timerOn) state.timerInt = setInterval(() => {
+        state.timerSec++;
+        $("btnTimer").textContent = `${String(Math.floor(state.timerSec / 60)).padStart(2, "0")}:${String(state.timerSec % 60).padStart(2, "0")}`;
+      }, 1000);
+      else clearInterval(state.timerInt);
+    });
+    $("btnTimer").addEventListener("dblclick", () => { state.timerSec = 0; $("btnTimer").textContent = "00:00"; });
+
+    // Cmd+K, Refresh & Import
+    $("btnCmdK").addEventListener("click", () => { $("cmdOverlay").classList.add("open"); $("cmdInput").value = ""; renderCmd(); setTimeout(() => $("cmdInput").focus(), 20); });
+    $("cmdInput").addEventListener("input", renderCmd);
+    $("cmdOverlay").addEventListener("click", (e) => { if (e.target === $("cmdOverlay")) $("cmdOverlay").classList.remove("open"); });
+    $("btnRefresh").addEventListener("click", async () => { await loadAll(true); toast("已刷新题库与课件"); });
+
+    $("btnOpenImport").addEventListener("click", () => $("importOverlay").classList.add("open"));
+    $("btnCloseImport").addEventListener("click", () => $("importOverlay").classList.remove("open"));
+    $("importOverlay").addEventListener("click", (e) => { if (e.target === $("importOverlay")) $("importOverlay").classList.remove("open"); });
+    $("btnTplSql").addEventListener("click", () => {
+      $("importJson").value = JSON.stringify({
+        id: "custom-sql-1", day: state.currentDay, type: "sql", difficulty: "进阶",
+        title: "自定义 SQL 题", description: "按城市统计已支付总金额。", dataset: "ecommerce_core",
+        starter_code: "SELECT u.city, SUM(o.amount) AS total_sales\nFROM orders o INNER JOIN users u ON o.user_id = u.user_id\nWHERE o.status = 'paid' GROUP BY u.city ORDER BY total_sales DESC;",
+        hint: "JOIN 两表后按 city 分组求和。",
+        solution: "SELECT u.city, SUM(o.amount) AS total_sales FROM orders o INNER JOIN users u ON o.user_id = u.user_id WHERE o.status = 'paid' GROUP BY u.city ORDER BY total_sales DESC;",
+        order_sensitive: true, check_column_names: false
+      }, null, 2);
+    });
+    $("btnTplPy").addEventListener("click", () => {
+      $("importJson").value = JSON.stringify({
+        id: "custom-py-1", day: state.currentDay, type: "python", difficulty: "入门",
+        title: "反转字符串", description: "返回反转后的字符串。", entry_func: "reverse_str",
+        starter_code: "def reverse_str(s: str) -> str:\n    pass\n", hint: "使用切片 `s[::-1]`。",
+        solution: "def reverse_str(s: str) -> str:\n    return s[::-1]\n",
+        test_cases: [{ args: ["hello"], expected: "olleh" }]
+      }, null, 2);
+    });
+    $("btnDoImport").addEventListener("click", async () => {
+      try {
+        const obj = JSON.parse($("importJson").value);
+        const arr = Array.isArray(obj) ? obj : [obj];
+        let last = null;
+        for (const p of arr) {
+          const r = await fetch("/api/problems", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ problem: p }) });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || "导入失败");
+          last = p;
+        }
+        $("importOverlay").classList.remove("open");
+        await loadAll(true);
+        if (last) { state.currentDay = last.day || 1; state.currentPid = last.id; setView("practice"); }
+        toast(`已导入 ${arr.length} 道新题`);
+      } catch (e) { toast("导入失败：" + e.message); }
+    });
+
+    applyFont();
+    loadAll(false);
+  </script>
+</body>
+</html>

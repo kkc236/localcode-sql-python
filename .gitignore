@@ -1,0 +1,18 @@
+# 个人刷题进度与运行时缓存（不提交到公共仓库）
+progress.json
+.runtime_port
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/
+.idea/
