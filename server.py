@@ -19,6 +19,8 @@ import time
 import urllib.parse
 import webbrowser
 
+from ai_dock import AI_PROVIDERS, open_ai_split_dock, restore_single_screen
+
 BASE_DIR = Path(__file__).resolve().parent
 PROBLEMS_FILE = BASE_DIR / "problems.json"
 PROGRESS_FILE = BASE_DIR / "progress.json"
@@ -460,6 +462,24 @@ class TrainerHandler(BaseHTTPRequestHandler):
             body = self._read_json_body()
         except Exception as exc:
             self._send_json({"error": f"无效 JSON: {exc}"}, status=400)
+            return
+
+        if raw_path == "/api/open-ai-dock":
+            provider = str(body.get("provider", "chatgpt"))
+            custom_url = body.get("url")
+            ratio = float(body.get("ratio", 0.64))
+            try:
+                result = open_ai_split_dock(provider=provider, custom_url=custom_url, ratio=ratio)
+                self._send_json(result)
+            except Exception as exc:
+                self._send_json({"error": f"打开 AI 分屏失败: {exc}"}, status=500)
+            return
+
+        if raw_path == "/api/restore-layout":
+            try:
+                self._send_json(restore_single_screen())
+            except Exception as exc:
+                self._send_json({"error": f"恢复单屏失败: {exc}"}, status=500)
             return
 
         if raw_path == "/api/open-ppt":

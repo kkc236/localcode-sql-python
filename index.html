@@ -236,6 +236,26 @@
       z-index: 80;
     }
     .day-menu.open { display: block; }
+    .day-menu.right { left: auto; right: 0; width: 228px; }
+    .menu-sep { height: 1px; background: var(--border); margin: 5px 4px; }
+    .split-btn {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: var(--r-sm);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+    .split-btn > button {
+      border: none;
+      border-radius: 0;
+      height: 28px;
+      background: transparent;
+    }
+    .split-btn > button + button {
+      border-left: 1px solid var(--border);
+      padding: 0 6px;
+    }
     .day-menu-item {
       display: flex;
       align-items: center;
@@ -1193,6 +1213,27 @@
     </nav>
 
     <div class="top-right">
+      <div class="day-dropdown">
+        <div class="split-btn" title="一键左右贴边分屏打开真实 ChatGPT / AI 窗口（自动复用 Edge 登录态）">
+          <button class="btn" id="btnOpenAiDock" style="padding:0 9px; font-size:12px;">
+            <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="14" y1="4" x2="14" y2="20"/></svg>
+            <span id="aiDockLabel">ChatGPT 分屏</span>
+          </button>
+          <button class="btn btn-icon" id="btnAiMenu" style="width:24px;" title="切换 AI 平台或恢复单屏">
+            <svg class="ic" viewBox="0 0 24 24" style="width:13px; height:13px;"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
+        <div class="day-menu right" id="aiMenu">
+          <div class="day-menu-item" data-ai="chatgpt"><div class="dm-left"><div class="dm-title">ChatGPT</div><div class="dm-tag">chatgpt.com</div></div></div>
+          <div class="day-menu-item" data-ai="deepseek"><div class="dm-left"><div class="dm-title">DeepSeek</div><div class="dm-tag">chat.deepseek.com</div></div></div>
+          <div class="day-menu-item" data-ai="gemini"><div class="dm-left"><div class="dm-title">Gemini</div><div class="dm-tag">gemini.google.com</div></div></div>
+          <div class="day-menu-item" data-ai="kimi"><div class="dm-left"><div class="dm-title">Kimi</div><div class="dm-tag">kimi.moonshot.cn</div></div></div>
+          <div class="day-menu-item" data-ai="claude"><div class="dm-left"><div class="dm-title">Claude</div><div class="dm-tag">claude.ai</div></div></div>
+          <div class="day-menu-item" data-ai="custom"><div class="dm-left"><div class="dm-title">自定义 AI 网址...</div><div class="dm-tag">任意网页助手</div></div></div>
+          <div class="menu-sep"></div>
+          <div class="day-menu-item" id="btnRestoreLayout"><div class="dm-left"><div class="dm-title">恢复单屏最大化</div><div class="dm-tag">退出左右分屏</div></div></div>
+        </div>
+      </div>
       <span class="prog-readout"><strong id="navSolved">0</strong> / <span id="navTotal">38</span></span>
       <button class="btn btn-ghost btn-icon" id="btnCmdK" title="快速搜索全部题目 (Ctrl+K)">
         <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -1267,6 +1308,10 @@
     <div class="day-ribbon">
       <div class="ribbon-tabs" id="dayExTabs"></div>
       <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+        <button class="btn btn-ghost" id="btnCopyAskAi" style="height:28px; font-size:12px;" title="一键复制当前题目、数据表、你的代码与最新报错，直接粘贴到右侧 AI 提问">
+          <svg class="ic" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制提问上下文
+        </button>
         <button class="btn btn-ghost" id="btnPeekPpt" style="height:28px; font-size:12px;">
           <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           快速查阅本课 PPT
@@ -1433,6 +1478,9 @@
       saveTimer: null,
       blkPool: [],
       blkPlaced: [],
+      lastJudge: null,
+      aiProvider: localStorage.getItem("lc3_ai_provider") || "chatgpt",
+      aiCustomUrl: localStorage.getItem("lc3_ai_custom_url") || "",
     };
 
     const $ = (id) => document.getElementById(id);
@@ -2019,6 +2067,7 @@
       renderProblemLeft();
 
       $("elapsedLabel").textContent = "";
+      state.lastJudge = null;
       $("consoleScroll").innerHTML = `<div class="empty-console">编写完成后按 Ctrl + Enter 即可实时运行并校验结果</div>`;
     }
 
@@ -2091,6 +2140,7 @@
     }
 
     function renderJudge(res) {
+      state.lastJudge = res;
       const p = curProblem();
       $("elapsedLabel").textContent = res.elapsed_ms !== undefined ? `${res.elapsed_ms} ms` : "";
 
@@ -2099,11 +2149,11 @@
         if (res.status === "accepted") {
           html += `<div class="verdict v-ok"><div><div class="v-head">✓ 通过 (Accepted)</div><div class="v-msg">查询结果与预期完全一致。</div></div>${nextActionButton()}</div>`;
         } else if (res.status === "wrong_answer") {
-          html += `<div class="verdict v-err"><div><div class="v-head">结果与预期不符</div><div class="v-msg">${esc(res.diff_reason || "请对比下方输出差异。")}</div></div></div>`;
+          html += `<div class="verdict v-err"><div><div class="v-head">结果与预期不符</div><div class="v-msg">${esc(res.diff_reason || "请对比下方输出差异。")}</div></div><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制并问 AI</button></div>`;
         } else if (res.status === "ran") {
           html += `<div class="verdict v-neutral"><div><div class="v-head">试运行完成 · ${res.actual.rows.length} 行</div><div class="v-msg">核对无误后点击「提交判题」记录进度。</div></div></div>`;
         } else {
-          html += `<div class="verdict v-warn"><div><div class="v-head">SQL 执行报错</div></div></div><pre class="err-block">${esc(res.error || "未知错误")}</pre>`;
+          html += `<div class="verdict v-warn"><div><div class="v-head">SQL 执行报错</div></div><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制报错问 AI</button></div><pre class="err-block">${esc(res.error || "未知错误")}</pre>`;
           if (res.friendly_tip) html += `<div class="tip-strip">${esc(res.friendly_tip)}</div>`;
         }
         if (res.warning_tip) html += `<div class="tip-strip">${esc(res.warning_tip)}</div>`;
@@ -2120,9 +2170,9 @@
           html += `<div class="verdict v-ok"><div><div class="v-head">✓ 全部通过 (${res.results.length} / ${res.results.length})</div><div class="v-msg">所有测试用例验证成功。</div></div>${nextActionButton()}</div>`;
         } else if (res.status === "wrong_answer") {
           const n = res.results.filter((r) => r.passed).length;
-          html += `<div class="verdict v-err"><div><div class="v-head">未通过 (${n} / ${res.results.length})</div><div class="v-msg">选择下方失败用例检查输入与输出差异。</div></div></div>`;
+          html += `<div class="verdict v-err"><div><div class="v-head">未通过 (${n} / ${res.results.length})</div><div class="v-msg">选择下方失败用例检查输入与输出差异。</div></div><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制并问 AI</button></div>`;
         } else {
-          html += `<div class="verdict v-warn"><div><div class="v-head">${res.status === "timeout" ? "运行超时" : "运行报错"}</div></div></div><pre class="err-block">${esc(res.error || "未知错误")}</pre>`;
+          html += `<div class="verdict v-warn"><div><div class="v-head">${res.status === "timeout" ? "运行超时" : "运行报错"}</div></div><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制报错问 AI</button></div><pre class="err-block">${esc(res.error || "未知错误")}</pre>`;
         }
         if (res.results && res.results.length) {
           if (state.activeCaseIdx >= res.results.length) state.activeCaseIdx = 0;
@@ -2141,6 +2191,13 @@
         $("consoleScroll").innerHTML = html;
         $("consoleScroll").querySelectorAll("[data-ci]").forEach((b) => {
           b.addEventListener("click", () => { state.activeCaseIdx = Number(b.dataset.ci); renderJudge(res); });
+        });
+      }
+
+      const askBtn = $("btnAskAiFromErr");
+      if (askBtn) {
+        askBtn.addEventListener("click", async () => {
+          await copyProblemContextToClipboard(true);
         });
       }
 
@@ -2355,7 +2412,117 @@
     $("btnHome").addEventListener("click", () => setView("overview"));
     document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
     $("btnDayDrop").addEventListener("click", (e) => { e.stopPropagation(); $("dayMenu").classList.toggle("open"); });
-    document.addEventListener("click", () => $("dayMenu").classList.remove("open"));
+    document.addEventListener("click", () => {
+      $("dayMenu").classList.remove("open");
+      $("aiMenu").classList.remove("open");
+    });
+
+    // ================= AI Split Dock & Context Prompt Copy =================
+    const AI_LABELS = { chatgpt: "ChatGPT", deepseek: "DeepSeek", gemini: "Gemini", kimi: "Kimi", claude: "Claude", custom: "自定义 AI" };
+    function updateAiDockLabel() {
+      $("aiDockLabel").textContent = `${AI_LABELS[state.aiProvider] || "ChatGPT"} 分屏`;
+      $("aiMenu").querySelectorAll("[data-ai]").forEach((el) => {
+        el.classList.toggle("active", el.dataset.ai === state.aiProvider);
+      });
+    }
+    updateAiDockLabel();
+
+    async function launchAiDock(provider = state.aiProvider) {
+      let url = state.aiCustomUrl;
+      if (provider === "custom") {
+        const input = window.prompt("请输入你想在右侧分屏打开的 AI 网址（例如 https://chatgpt.com）：", url || "https://chatgpt.com");
+        if (!input || !input.trim()) return;
+        url = input.trim();
+        state.aiCustomUrl = url;
+        localStorage.setItem("lc3_ai_custom_url", url);
+      }
+      state.aiProvider = provider;
+      localStorage.setItem("lc3_ai_provider", provider);
+      updateAiDockLabel();
+      try {
+        const res = await apiJson("/api/open-ai-dock", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider, url, ratio: 0.64 }),
+        });
+        toast(res.reused ? `已将 ${res.provider} 窗口对齐至右侧分屏` : `正在右侧分屏打开 ${res.provider}...`);
+      } catch (e) {
+        toast("分屏打开失败：" + e.message);
+      }
+    }
+
+    async function copyProblemContextToClipboard(alsoOpenDock = false) {
+      const p = curProblem();
+      if (!p) { toast("请先打开一道练习题"); return; }
+      const lang = p.type === "sql" ? "sql" : "python";
+      const code = $("edTa").value.trim();
+      let lines = [
+        `我正在做 LocalCode「Day ${p.day || 1} · ${p.title}」（${p.type.toUpperCase()} 题），请像耐心的导师一样帮我分析问题并给启发思路（不要一上来直接贴完整答案）：`,
+        "",
+        "【题目描述】",
+        p.description || "",
+      ];
+      if (p.type === "sql" && p.tables && p.tables.length) {
+        lines.push("", "【数据表结构】");
+        for (const t of p.tables) {
+          lines.push(`- ${t.name}(${t.columns.join(", ")})`);
+        }
+      }
+      lines.push("", "【我当前写的代码】", "```" + lang, code || "(尚未编写)", "```");
+
+      if (state.lastJudge) {
+        const j = state.lastJudge;
+        lines.push("", "【最新运行结果】");
+        if (j.error) {
+          lines.push(`报错：${j.error}`);
+        } else if (j.diff_reason) {
+          lines.push(`判题反馈：${j.diff_reason}`);
+        } else if (j.status === "wrong_answer" && j.results) {
+          const fail = j.results.find((r) => !r.passed);
+          if (fail) {
+            lines.push(`失败用例输入：${JSON.stringify(fail.input)}`);
+            lines.push(`我的输出：${JSON.stringify(fail.actual)} | 预期输出：${JSON.stringify(fail.expected)}`);
+            if (fail.error) lines.push(`异常堆栈：${fail.error}`);
+          }
+        } else {
+          lines.push(`状态：${j.status}`);
+        }
+      }
+      const promptText = lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(promptText);
+      } catch {
+        const tmp = document.createElement("textarea");
+        tmp.value = promptText;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        tmp.remove();
+      }
+      toast("已复制题目、代码与报错，切到右侧 AI 按 Ctrl+V 即可提问");
+      if (alsoOpenDock) await launchAiDock(state.aiProvider);
+    }
+
+    $("btnOpenAiDock").addEventListener("click", () => launchAiDock(state.aiProvider));
+    $("btnAiMenu").addEventListener("click", (e) => {
+      e.stopPropagation();
+      $("dayMenu").classList.remove("open");
+      $("aiMenu").classList.toggle("open");
+    });
+    $("aiMenu").querySelectorAll("[data-ai]").forEach((el) => {
+      el.addEventListener("click", () => {
+        $("aiMenu").classList.remove("open");
+        launchAiDock(el.dataset.ai);
+      });
+    });
+    $("btnRestoreLayout").addEventListener("click", async () => {
+      $("aiMenu").classList.remove("open");
+      try {
+        await apiJson("/api/restore-layout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        toast("已恢复单屏最大化");
+      } catch (e) { toast(e.message); }
+    });
+    $("btnCopyAskAi").addEventListener("click", () => copyProblemContextToClipboard(false));
 
     $("btnSlidePrev").addEventListener("click", () => { if (state.slideIdx > 0) { state.slideIdx--; renderPptView(); } });
     $("btnSlideNext").addEventListener("click", () => { const d = curDayObj(); if (d && state.slideIdx < d.slides.length - 1) { state.slideIdx++; renderPptView(); } });
