@@ -1774,17 +1774,35 @@
     }
 
     function trueShuffle(arr) {
-      const a = arr.slice();
-      if (a.length <= 1) return a;
-      const orig = a.map((x) => x.id).join(",");
-      for (let attempt = 0; attempt < 6; attempt++) {
+      if (arr.length <= 1) return arr.slice();
+      const orig = arr.map((x) => x.id).join(",");
+      const idNum = (x) => Number(String(x.id).replace(/\D/g, "")) || 0;
+      const countAdjacent = (list) => {
+        let adj = 0;
+        for (let i = 0; i < list.length - 1; i++) {
+          if (idNum(list[i + 1]) === idNum(list[i]) + 1) adj++;
+        }
+        return adj;
+      };
+
+      // 真随机 CSPRNG Fisher-Yates 抽样，同时避开原顺序相邻词块粘连
+      let best = null;
+      let bestAdj = Infinity;
+      for (let attempt = 0; attempt < 16; attempt++) {
+        const a = arr.slice();
         for (let i = a.length - 1; i > 0; i--) {
           const j = cryptoRandInt(i + 1);
           [a[i], a[j]] = [a[j], a[i]];
         }
-        if (a.map((x) => x.id).join(",") !== orig) break;
+        if (a.map((x) => x.id).join(",") === orig) continue;
+        const adj = countAdjacent(a);
+        if (adj < bestAdj) {
+          bestAdj = adj;
+          best = a;
+          if (adj === 0) break;
+        }
       }
-      return a;
+      return best || arr.slice().reverse();
     }
 
     function findMatchingParen(str, openIdx) {
@@ -1966,7 +1984,14 @@
       document.querySelectorAll("[data-edmode]").forEach((b) => b.classList.toggle("active", b.dataset.edmode === mode));
       $("editorShell").classList.toggle("hidden", mode !== "code");
       $("blockAssist").classList.toggle("active", mode === "blocks");
-      if (mode === "blocks") renderBlocks(); else syncEd();
+      if (mode === "blocks") {
+        if (!state.blkPlaced.length && state.blkPool.length > 1) {
+          state.blkPool = trueShuffle(state.blkPool);
+        }
+        renderBlocks();
+      } else {
+        syncEd();
+      }
     }
 
     function openProblem(pid) {
@@ -2367,7 +2392,12 @@
     });
     $("btnBlkNl").addEventListener("click", () => { state.blkPlaced.push({ nl: true }); renderBlocks(); syncBlocks(); });
     $("btnBlkUndo").addEventListener("click", () => { state.blkPlaced.pop(); renderBlocks(); syncBlocks(); });
-    $("btnBlkClr").addEventListener("click", () => { state.blkPlaced = []; renderBlocks(); syncBlocks(); });
+    $("btnBlkClr").addEventListener("click", () => {
+      state.blkPlaced = [];
+      state.blkPool = trueShuffle(state.blkPool);
+      renderBlocks();
+      syncBlocks();
+    });
 
     // Theme Cycle (纸白 -> 暖纸 -> 暗夜)
     function applyTheme(id) {
@@ -2398,7 +2428,7 @@
     $("btnCmdK").addEventListener("click", () => { $("cmdOverlay").classList.add("open"); $("cmdInput").value = ""; renderCmd(); setTimeout(() => $("cmdInput").focus(), 20); });
     $("cmdInput").addEventListener("input", renderCmd);
     $("cmdOverlay").addEventListener("click", (e) => { if (e.target === $("cmdOverlay")) $("cmdOverlay").classList.remove("open"); });
-    $("btnRefresh").addEventListener("click", async () => { await loadAll(true); toast("已刷新题库与课件"); });
+    $("btnRefresh").addEventListener("click", () => { location.reload(); });
 
     $("btnOpenImport").addEventListener("click", () => $("importOverlay").classList.add("open"));
     $("btnCloseImport").addEventListener("click", () => $("importOverlay").classList.remove("open"));
