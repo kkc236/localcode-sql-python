@@ -6,6 +6,7 @@ using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
+using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -147,7 +148,9 @@ public sealed class MainForm : Form
             var url = kv.Item2;
             quickMenu.Items.Add(kv.Item1, null, (_, _) => NavigateAi(url));
         }
-        var btnSwitch = MakeFlatBtn("切换 AI ⌄", "快速切换常用 AI 网站", 78);
+        var btnSwitch = MakeFlatBtn("切换 AI ⌄", "快速切换常用 AI 网站", 86);
+        btnSwitch.AutoSize = true;
+        btnSwitch.Padding = new Padding(6, 0, 6, 0);
         btnSwitch.Click += (_, _) => quickMenu.Show(btnSwitch, new Point(0, btnSwitch.Height));
 
         var btnCloseAi = MakeFlatBtn("✕", "收起右侧浏览器（保留当前对话）", 28);
@@ -273,7 +276,19 @@ public sealed class MainForm : Form
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        _serverProc = Process.Start(psi);
+        var stderrBuf = new StringBuilder();
+        _serverProc = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        _serverProc.OutputDataReceived += (_, _) => { };
+        _serverProc.ErrorDataReceived += (_, ev) =>
+        {
+            if (ev.Data != null && stderrBuf.Length < 4000)
+            {
+                lock (stderrBuf) { stderrBuf.AppendLine(ev.Data); }
+            }
+        };
+        _serverProc.Start();
+        _serverProc.BeginOutputReadLine();
+        _serverProc.BeginErrorReadLine();
 
         // 零代理直连探活 127.0.0.1（完全绕过 Clash / 系统代理）
         using var handler = new SocketsHttpHandler { UseProxy = false };
@@ -295,8 +310,8 @@ public sealed class MainForm : Form
             await Task.Delay(100);
         }
 
-        string errDetail = "";
-        try { if (_serverProc != null && _serverProc.HasExited) errDetail = await _serverProc.StandardError.ReadToEndAsync(); } catch { }
+        string errDetail;
+        lock (stderrBuf) { errDetail = stderrBuf.ToString(); }
         MessageBox.Show($"本地后端在端口 {_serverPort} 启动超时。\n{errDetail}", "LocalCode 启动失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
         return false;
     }
