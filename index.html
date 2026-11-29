@@ -1199,6 +1199,208 @@
       font-weight: 500;
       box-shadow: var(--shadow-modal);
     }
+
+    /* ================= Focus System, Mastery Grades & GPT MD Workshop ================= */
+    .grade-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .grade-pill.g-S { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-bd); }
+    .grade-pill.g-A { background: var(--sql-bg); color: var(--sql); border: 1px solid rgba(3, 105, 161, 0.22); }
+    .grade-pill.g-B { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-bd); }
+    .grade-pill.g-C { background: var(--err-bg); color: var(--err); border: 1px solid var(--err-bd); }
+
+    .focus-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    @media (max-width: 820px) { .focus-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .f-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .f-label { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+    .f-val { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+    .f-sub { font-size: 11.5px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .focus-wrap { position: relative; }
+    .timer-pill {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 140ms;
+    }
+    .timer-pill:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .timer-pill.running .t-dot { background: var(--ok); }
+    .timer-pill.pomo .t-dot { background: var(--warn); }
+    .t-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-strong); flex-shrink: 0; }
+
+    .focus-pop {
+      position: absolute;
+      top: 34px;
+      right: 0;
+      width: 286px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-modal);
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 90;
+    }
+    .focus-pop.open { display: flex; }
+    .fp-sec { display: flex; flex-direction: column; gap: 6px; }
+    .fp-title { font-size: 11px; font-weight: 700; color: var(--ink-3); letter-spacing: 0.04em; text-transform: uppercase; }
+    .fp-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .fp-big { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--ink); }
+    .fp-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .fp-chip {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fp-chip:hover { color: var(--ink); border-color: var(--border-strong); }
+    .fp-chip.active { background: var(--primary-bg); color: var(--primary-fg); border-color: var(--primary-bg); }
+
+    body.zen-mode .topbar { opacity: 0.35; transition: opacity 180ms; }
+    body.zen-mode .topbar:hover { opacity: 1; }
+    body.zen-mode #btnCopyAskAi, body.zen-mode #btnPeekPpt { opacity: 0.45; }
+    body.zen-mode #btnCopyAskAi:hover, body.zen-mode #btnPeekPpt:hover { opacity: 1; }
+
+    .score-card {
+      margin-bottom: 12px;
+      padding: 11px 14px;
+      border-radius: var(--r-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .sc-score-num { font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--ink); }
+    .sc-bars { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sc-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--ink-2);
+      border: 1px solid var(--border);
+    }
+
+    /* Workshop Modal */
+    .ws-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .ws-tab {
+      height: 28px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ws-tab.active { background: var(--bg-surface); color: var(--ink); box-shadow: var(--shadow-soft); }
+    .ws-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+    .ws-pane { display: none; flex-direction: column; gap: 12px; }
+    .ws-pane.active { display: flex; }
+    .ws-ctrl-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ws-select {
+      flex: 1;
+      min-width: 200px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .md-preview {
+      width: 100%;
+      height: 300px;
+      padding: 12px 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-gutter);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-y: auto;
+      resize: vertical;
+      outline: none;
+    }
+    .custom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .custom-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: var(--r-sm);
+      background: var(--bg-subtle);
+      font-size: 12px;
+    }
+    @media (max-width: 960px) {
+      #btnOpenImport span { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -1269,8 +1471,9 @@
       <button class="btn btn-ghost btn-icon" id="btnRefresh" title="刷新题库与课件">
         <svg class="ic" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
       </button>
-      <button class="btn btn-ghost btn-icon" id="btnOpenImport" title="导入新题目">
-        <svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <button class="btn" id="btnOpenImport" title="复制题目/课程专属 MD 喂给 GPT 出巩固题，或粘贴 GPT 回复一键导入" style="height:28px; padding:0 9px; font-size:12px;">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <span>巩固出题</span>
       </button>
     </div>
   </header>
@@ -1293,6 +1496,7 @@
           <button class="btn btn-primary" id="btnResume" style="height:34px; padding:0 16px;">继续学习 Day 1 →</button>
         </div>
       </div>
+      <div class="focus-strip" id="overviewFocusStrip"></div>
       <div class="days-grid" id="daysGrid"></div>
     </div>
   </main>
@@ -1340,7 +1544,48 @@
           <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
           快速查阅本课 PPT
         </button>
-        <button class="btn btn-ghost" id="btnTimer" style="height:28px; font-family:var(--font-mono); font-size:12px;" title="单击开始/暂停计时，双击归零">00:00</button>
+        <div class="focus-wrap">
+          <button class="timer-pill" id="btnTimer" title="打开专注计时与番茄钟面板">
+            <span class="t-dot"></span>
+            <span id="timerText">00:00</span>
+          </button>
+          <div class="focus-pop" id="focusPop">
+            <div class="fp-sec">
+              <div class="fp-title">当前题目专注计时</div>
+              <div class="fp-row">
+                <div>
+                  <div class="fp-big" id="fpProbTime">00:00</div>
+                  <div style="font-size:11px; color:var(--ink-3);" id="fpProbTarget">参考面试基准：5 分钟</div>
+                </div>
+                <div style="display:flex; gap:5px;">
+                  <button class="btn" id="btnFocusToggle" style="height:26px; font-size:11.5px; padding:0 9px;">暂停</button>
+                  <button class="btn btn-ghost" id="btnBlindRetry" style="height:26px; font-size:11.5px; padding:0 8px;" title="清空本题计时与提示记录，重新盲刷冲击 S 级">盲刷重测</button>
+                </div>
+              </div>
+            </div>
+            <div class="menu-sep" style="margin:0;"></div>
+            <div class="fp-sec">
+              <div class="fp-row">
+                <span class="fp-title">番茄专注倒计时</span>
+                <span style="font-family:var(--font-mono); font-size:12px; font-weight:700; color:var(--ink);" id="fpPomoClock">未开启</span>
+              </div>
+              <div class="fp-chips">
+                <button class="fp-chip" data-pomo="15">15m</button>
+                <button class="fp-chip" data-pomo="25">25m 经典</button>
+                <button class="fp-chip" data-pomo="45">45m 深度</button>
+                <button class="fp-chip" id="btnPomoStop">停止</button>
+              </div>
+            </div>
+            <div class="menu-sep" style="margin:0;"></div>
+            <div class="fp-row">
+              <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--ink-2); cursor:pointer;">
+                <input type="checkbox" id="chkZenMode" />
+                沉浸免打扰模式
+              </label>
+              <span style="font-family:var(--font-mono); font-size:11.5px; color:var(--ink-3);" id="fpTodaySummary">今日 0 分钟</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1454,24 +1699,77 @@
     </div>
   </div>
 
-  <!-- Import Problem Modal -->
+  <!-- Unified GPT MD Spec & One-Click Consolidation Importer Workshop -->
   <div class="overlay" id="importOverlay">
-    <div class="modal-box">
+    <div class="modal-box wide" style="width:min(820px, 94vw); max-height:86vh;">
       <div class="modal-head">
-        <strong style="font-size:14px;">导入新题目到指定天数</strong>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <strong style="font-size:14px;">巩固出题工坊 · MD 规范与一键导入</strong>
+          <div class="ws-tabs">
+            <button class="ws-tab active" data-wstab="export">1. 复制专属 MD 喂给 GPT</button>
+            <button class="ws-tab" data-wstab="import">2. 粘贴回复 · 一键导入</button>
+          </div>
+        </div>
         <button class="btn btn-ghost btn-icon" id="btnCloseImport">✕</button>
       </div>
-      <div style="padding:16px; display:flex; flex-direction:column; gap:12px;">
-        <div style="font-size:12.5px; color:var(--ink-2); line-height:1.6;">
-          在对话里让教练出新题后，教练会直接写入本地 <code>problems.json</code>（点顶部刷新图标即可加载）；也可直接粘贴 JSON 手动导入。
-        </div>
-        <textarea id="importJson" style="width:100%; min-height:210px; padding:12px; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-editor); color:var(--ink); font-family:var(--font-mono); font-size:12px; outline:none;" placeholder="粘贴题目 JSON..."></textarea>
-        <div style="display:flex; justify-content:space-between;">
-          <div style="display:flex; gap:6px;">
-            <button class="btn" id="btnTplSql">SQL 模板</button>
-            <button class="btn" id="btnTplPy">Python 模板</button>
+
+      <div class="ws-body">
+        <!-- Step 1: Copy Dedicated Problem / Day MD for GPT -->
+        <div class="ws-pane active" id="wsPaneExport">
+          <div class="ws-ctrl-row">
+            <div class="mode-seg">
+              <button class="mode-btn active" data-wsscope="problem">单题专属 MD</button>
+              <button class="mode-btn" data-wsscope="day">整课 Day MD</button>
+            </div>
+            <select class="ws-select" id="wsTargetSelect"></select>
+            <button class="btn btn-ghost" id="btnOpenSpecFile" style="height:30px; font-size:12px;" title="用本地编辑器打开对应的 .md 文件">打开本地 .md</button>
+            <button class="btn btn-ghost" id="btnOpenGuideFile" style="height:30px; font-size:12px;" title="打开全局 GPT 出题规范文档">总规范手册</button>
           </div>
-          <button class="btn btn-primary" id="btnDoImport">确认导入</button>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--ink-2);">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" id="chkIncludeContract" checked />
+              附带「我的得分/代码画像 + 给 GPT 的严格 JSON 出题规范」（推荐，直接复制喂给 GPT）
+            </label>
+            <span id="wsSpecPath" style="font-family:var(--font-mono); font-size:11px; color:var(--ink-3);"></span>
+          </div>
+
+          <textarea class="md-preview" id="wsMdPreview" readonly placeholder="正在加载专属 Markdown..."></textarea>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12px; color:var(--ink-3);">提示：发给右侧 ChatGPT 后，把它的回复整段复制到第二步即可自动验题入库</span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn" id="btnCopySpecOnly">仅复制 MD</button>
+              <button class="btn btn-primary" id="btnCopySpecAndGpt">复制并打开右侧 GPT</button>
+              <button class="btn" id="btnGoImportStep">去粘贴导入 →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Smart Paste GPT Reply -> Sandbox Validate -> One-Click Import -->
+        <div class="ws-pane" id="wsPaneImport">
+          <div style="font-size:12.5px; color:var(--ink-2); line-height:1.6;">
+            直接把 <strong>ChatGPT 的整段回复</strong> 粘贴到下方即可（会自动提取 <code>```json ... ```</code>，支持单题或多题数组）。点击导入时，后端会先用本地 <strong>SQLite 3.49 / Python 3.12 沙箱自动跑通参考答案</strong>，确保题目 100% 无报错再写入题库并生成专属 <code>.md</code>。
+          </div>
+
+          <textarea id="importJson" style="width:100%; min-height:220px; padding:12px; border-radius:6px; border:1px solid var(--border-strong); background:var(--bg-editor); color:var(--ink); font-family:var(--font-mono); font-size:12px; line-height:1.6; outline:none;" placeholder="直接粘贴 GPT 回复整段内容，或粘贴 JSON..."></textarea>
+
+          <div id="importPreviewBar" style="font-size:12px; color:var(--ink-2); min-height:20px;"></div>
+          <div id="importErrorBox" style="display:none; padding:10px 12px; border-radius:6px; background:var(--err-bg); border:1px solid var(--err-bd); color:var(--err); font-size:12px; line-height:1.6;"></div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:6px;">
+              <button class="btn" id="btnTplSql" style="height:28px; font-size:12px;">填入 SQL 示例</button>
+              <button class="btn" id="btnTplPy" style="height:28px; font-size:12px;">填入 Python 示例</button>
+              <button class="btn btn-ghost" id="btnClearImport" style="height:28px; font-size:12px;">清空</button>
+            </div>
+            <button class="btn btn-primary" id="btnDoImport">沙箱校验并一键导入</button>
+          </div>
+
+          <div id="customProblemsWrap" style="display:none;">
+            <div style="font-size:12px; font-weight:700; color:var(--ink-2); margin-bottom:6px;">已导入的自定义巩固题</div>
+            <div class="custom-list" id="customProblemsList"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1489,6 +1787,13 @@
       problems: [],
       solved: new Set(),
       drafts: {},
+      blockDrafts: {},
+      stats: {},
+      focus: { total_focus_sec: 0, total_pomodoros: 0, daily: {} },
+      session: { view: "overview", current_day: 1, current_pid: null, ed_mode: "code", slide_positions: {}, slides_viewed: {} },
+      slidePositions: {},
+      slidesViewed: {},
+      slideImgCache: new Map(),
       view: "overview",      // 'overview' | 'ppt' | 'practice'
       currentDay: Number(localStorage.getItem("lc3_day") || 1),
       currentPid: null,
@@ -1498,16 +1803,207 @@
       activeTblIdx: 0,
       activeCaseIdx: 0,
       fontSize: Number(localStorage.getItem("lc3_font") || 14),
-      timerSec: 0,
-      timerOn: false,
-      timerInt: null,
       saveTimer: null,
+      sessionTimer: null,
       blkPool: [],
       blkPlaced: [],
       lastJudge: null,
       aiProvider: localStorage.getItem("lc3_ai_provider") || "chatgpt",
       aiCustomUrl: localStorage.getItem("lc3_ai_custom_url") || "",
+      // Focus & Pomodoro state
+      focusPaused: false,
+      focusLastActiveAt: Date.now(),
+      pendingFocusSec: 0,
+      pendingProbSec: 0,
+      pomoActive: false,
+      pomoDurationSec: 25 * 60,
+      pomoRemainingSec: 0,
+      zenMode: localStorage.getItem("lc3_zen") === "1",
+      // Workshop Modal state
+      wsTab: "export",
+      wsScope: "problem",
+      wsSpecData: null,
+      lastImportFixPrompt: "",
     };
+
+    function fmtClock(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function fmtDurationShort(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      if (s < 60) return `${s} 秒`;
+      const m = Math.floor(s / 60);
+      if (m < 60) return `${m} 分钟`;
+      const h = Math.floor(m / 60);
+      const rm = m % 60;
+      return rm ? `${h}h ${rm}m` : `${h} 小时`;
+    }
+
+    function todayDateKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function targetSecForProblem(p) {
+      const diff = String((p && p.difficulty) || "进阶");
+      if (diff.includes("入门") || diff.includes("简单")) return 300;
+      if (diff.includes("高频") || diff.includes("困难") || diff.includes("综合")) return 900;
+      return 600;
+    }
+
+    function gradeBadgeHtml(pid) {
+      const st = state.stats[pid];
+      if (!st || !st.best_grade) return "";
+      const g = st.best_grade;
+      return `<span class="grade-pill g-${esc(g)}" title="最高掌握度：${st.best_score} 分 (${g} 级)">${esc(g)}</span>`;
+    }
+
+    async function copyTextToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const tmp = document.createElement("textarea");
+        tmp.value = text;
+        document.body.appendChild(tmp);
+        tmp.select();
+        document.execCommand("copy");
+        tmp.remove();
+        return true;
+      }
+    }
+
+    function sendBeaconJson(url, payload) {
+      const body = JSON.stringify(payload);
+      try {
+        if (navigator.sendBeacon) {
+          const blob = new Blob([body], { type: "application/json" });
+          navigator.sendBeacon(url, blob);
+          return;
+        }
+      } catch {}
+      fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+    }
+
+    function persistSession(immediate = false) {
+      const payload = {
+        view: state.view,
+        current_day: state.currentDay,
+        current_pid: state.currentPid,
+        ed_mode: state.edMode,
+        slide_positions: state.slidePositions,
+        slides_viewed: state.slidesViewed,
+      };
+      try { localStorage.setItem("lc3_session", JSON.stringify(payload)); } catch {}
+      clearTimeout(state.sessionTimer);
+      if (immediate) {
+        sendBeaconJson("/api/session", payload);
+        return;
+      }
+      state.sessionTimer = setTimeout(() => {
+        fetch("/api/session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }).catch(() => {});
+      }, 280);
+    }
+
+    function preloadDaySlides(dayNum) {
+      const d = state.days.find((x) => x.day === dayNum);
+      if (!d || !d.slides) return;
+      for (const url of d.slides) {
+        if (!state.slideImgCache.has(url)) {
+          const img = new Image();
+          img.decoding = "async";
+          img.src = url;
+          state.slideImgCache.set(url, img);
+        }
+      }
+    }
+
+    function getProblemElapsedSec(pid) {
+      const st = state.stats[pid];
+      const base = st ? Number(st.time_spent_sec || 0) : 0;
+      return pid === state.currentPid ? base + state.pendingProbSec : base;
+    }
+
+    function updateTimerUi() {
+      const p = curProblem();
+      const probSec = p ? getProblemElapsedSec(p.id) : 0;
+      const pill = $("btnTimer");
+      const txt = $("timerText");
+      if (state.pomoActive && state.pomoRemainingSec > 0) {
+        pill.classList.add("pomo");
+        pill.classList.remove("running");
+        txt.textContent = `番茄 ${fmtClock(state.pomoRemainingSec)}`;
+      } else {
+        pill.classList.remove("pomo");
+        const activeNow = !state.focusPaused && !document.hidden && (Date.now() - state.focusLastActiveAt < 90000);
+        pill.classList.toggle("running", activeNow && state.view === "practice");
+        txt.textContent = fmtClock(probSec);
+      }
+
+      if ($("fpProbTime")) {
+        $("fpProbTime").textContent = fmtClock(probSec);
+        const tgt = targetSecForProblem(p);
+        $("fpProbTarget").textContent = p ? `参考面试基准：${Math.round(tgt / 60)} 分钟（${p.difficulty || "进阶"}）` : "打开练习题自动计时";
+        $("btnFocusToggle").textContent = state.focusPaused ? "继续" : "暂停";
+        $("fpPomoClock").textContent = state.pomoActive ? fmtClock(state.pomoRemainingSec) : "未开启";
+        const today = (state.focus.daily && state.focus.daily[todayDateKey()]) || { focus_sec: 0, pomodoros: 0 };
+        const todaySec = Number(today.focus_sec || 0) + state.pendingFocusSec;
+        $("fpTodaySummary").textContent = `今日 ${fmtDurationShort(todaySec)} · ${today.pomodoros || 0} 番茄`;
+      }
+    }
+
+    async function flushFocusNow(useBeacon = false, extra = {}) {
+      const deltaSec = state.pendingFocusSec;
+      const probDelta = state.pendingProbSec;
+      const hasExtra = Object.keys(extra).length > 0;
+      if (deltaSec <= 0 && probDelta <= 0 && !hasExtra) return;
+      state.pendingFocusSec = 0;
+      state.pendingProbSec = 0;
+      const payload = {
+        delta_sec: deltaSec,
+        problem_id: extra.problem_id || state.currentPid,
+        problem_delta_sec: probDelta,
+        ...extra,
+      };
+      // Optimistically fold into local state so UI never flickers
+      if (deltaSec > 0) {
+        state.focus.total_focus_sec = Number(state.focus.total_focus_sec || 0) + deltaSec;
+        const dk = todayDateKey();
+        state.focus.daily = state.focus.daily || {};
+        state.focus.daily[dk] = state.focus.daily[dk] || { focus_sec: 0, pomodoros: 0, solved_count: 0 };
+        state.focus.daily[dk].focus_sec = Number(state.focus.daily[dk].focus_sec || 0) + deltaSec;
+      }
+      if (probDelta > 0 && payload.problem_id) {
+        state.stats[payload.problem_id] = state.stats[payload.problem_id] || { time_spent_sec: 0 };
+        state.stats[payload.problem_id].time_spent_sec = Number(state.stats[payload.problem_id].time_spent_sec || 0) + probDelta;
+      }
+      if (useBeacon) {
+        sendBeaconJson("/api/focus", payload);
+        return;
+      }
+      try {
+        const res = await apiJson("/api/focus", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res.focus) state.focus = res.focus;
+        if (res.stats) state.stats = res.stats;
+      } catch {}
+    }
+
+    function recordFocusEvent(pid, eventName) {
+      if (!pid) return;
+      flushFocusNow(false, { problem_id: pid, event: eventName });
+    }
 
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -1685,8 +2181,82 @@
     }
 
     // ================= VIEW 1: 10-Day Overview =================
+    function renderOverviewFocusStrip() {
+      const box = $("overviewFocusStrip");
+      if (!box) return;
+      const dk = todayDateKey();
+      const today = (state.focus.daily && state.focus.daily[dk]) || { focus_sec: 0, pomodoros: 0, solved_count: 0 };
+      const todaySec = Number(today.focus_sec || 0) + state.pendingFocusSec;
+      const totalSec = Number(state.focus.total_focus_sec || 0) + state.pendingFocusSec;
+
+      const scored = state.problems
+        .map((p) => ({ p, st: state.stats[p.id] }))
+        .filter((x) => x.st && x.st.best_score !== null && x.st.best_score !== undefined);
+      const avgScore = scored.length
+        ? Math.round(scored.reduce((a, b) => a + Number(b.st.best_score || 0), 0) / scored.length)
+        : null;
+      const avgGrade = avgScore === null ? "-" : avgScore >= 90 ? "S" : avgScore >= 80 ? "A" : avgScore >= 65 ? "B" : "C";
+
+      const dist = { S: 0, A: 0, B: 0, C: 0 };
+      for (const x of scored) {
+        if (dist[x.st.best_grade] !== undefined) dist[x.st.best_grade]++;
+      }
+      const weak = scored
+        .filter((x) => Number(x.st.best_score) < 80)
+        .sort((a, b) => Number(a.st.best_score) - Number(b.st.best_score))[0];
+
+      box.innerHTML = `
+        <div class="f-card">
+          <div class="f-label">今日专注时长</div>
+          <div class="f-val">${esc(fmtDurationShort(todaySec))}</div>
+          <div class="f-sub">累计 ${esc(fmtDurationShort(totalSec))} · ${today.pomodoros || 0} 个番茄</div>
+        </div>
+        <div class="f-card">
+          <div class="f-label">面试掌握均分</div>
+          <div class="f-val">${avgScore !== null ? `${avgScore} <span class="grade-pill g-${avgGrade}" style="vertical-align:middle;">${avgGrade}</span>` : "--"}</div>
+          <div class="f-sub">${scored.length ? `已评分 ${scored.length} 题（基于精准度/耗时/独立度）` : "提交并通过题目后自动生成评分"}</div>
+        </div>
+        <div class="f-card">
+          <div class="f-label">评级分布</div>
+          <div class="f-val" style="font-size:15px; display:flex; align-items:center; gap:8px; padding-top:3px;">
+            <span class="grade-pill g-S">S ${dist.S}</span>
+            <span class="grade-pill g-A">A ${dist.A}</span>
+            <span class="grade-pill g-B">B ${dist.B}</span>
+            <span class="grade-pill g-C">C ${dist.C}</span>
+          </div>
+          <div class="f-sub">独立盲写 + 基准时长内一次过可得 S</div>
+        </div>
+        <div class="f-card">
+          <div class="f-label">薄弱巩固建议</div>
+          <div class="f-val" style="font-size:13.5px; font-family:var(--font-sans); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            ${weak ? esc(weak.p.title) : (state.solved.size ? "当前状态极佳" : "从 Day 1 开始起跑")}
+          </div>
+          <div class="f-sub">
+            ${weak
+              ? `<button class="btn" id="btnDrillWeak" data-pid="${esc(weak.p.id)}" style="height:24px; font-size:11.5px; padding:0 8px;">巩固重刷 (${weak.st.best_score}分) →</button>`
+              : `<button class="btn" id="btnOpenWorkshopFromOv" style="height:24px; font-size:11.5px; padding:0 8px;">用 GPT 生成巩固题 →</button>`}
+          </div>
+        </div>
+      `;
+
+      const weakBtn = $("btnDrillWeak");
+      if (weakBtn) {
+        weakBtn.addEventListener("click", () => {
+          state.currentPid = weakBtn.dataset.pid;
+          const tp = curProblem();
+          if (tp) state.currentDay = tp.day || 1;
+          setView("practice");
+        });
+      }
+      const wsBtn = $("btnOpenWorkshopFromOv");
+      if (wsBtn) {
+        wsBtn.addEventListener("click", () => openWorkshop("export", "day"));
+      }
+    }
+
     function renderOverview() {
       updateProgressHeaders();
+      renderOverviewFocusStrip();
       $("daysGrid").innerHTML = state.days.map((d) => {
         const list = dayProblems(d.day);
         const done = list.filter((p) => state.solved.has(p.id)).length;
@@ -1695,6 +2265,8 @@
         const sqlCnt = list.filter((p) => p.type === "sql").length;
         const pyCnt = list.filter((p) => p.type === "python").length;
         const mix = [sqlCnt ? `${sqlCnt} SQL` : "", pyCnt ? `${pyCnt} Python` : ""].filter(Boolean).join(" · ");
+        const viewed = (state.slidesViewed[String(d.day)] || []).length;
+        const pptMeta = viewed > 0 ? `PPT 已读 ${viewed}/${d.slide_count} 页` : `${d.slide_count} 页 PPT`;
         return `
           <article class="day-card ${d.day === state.currentDay ? "current-day" : ""}">
             <div class="dc-top">
@@ -1705,9 +2277,9 @@
             <p class="dc-sub">${esc(d.summary || d.subtitle)}</p>
             <div class="dc-bar"><div class="dc-bar-in" style="width:${pct}%"></div></div>
             <div class="dc-foot">
-              <span class="dc-meta">${d.slide_count} 页 PPT · ${mix}</span>
+              <span class="dc-meta">${pptMeta} · ${mix}</span>
               <div class="dc-actions">
-                <button class="btn" data-go-ppt="${d.day}" style="height:28px; font-size:12px;">打开教材</button>
+                <button class="btn" data-go-ppt="${d.day}" style="height:28px; font-size:12px;">${viewed > 0 && viewed < d.slide_count ? "继续看教材" : "打开教材"}</button>
                 <button class="btn btn-primary" data-go-prac="${d.day}" style="height:28px; font-size:12px;">进入练习 →</button>
               </div>
             </div>
@@ -1722,12 +2294,23 @@
       });
     }
 
-    // ================= VIEW 2: In-App PPT Viewer =================
+    // ================= VIEW 2: In-App PPT Viewer (With Slide Bookmark & Preload Cache) =================
+    function recordSlideRead(dayNum, idx) {
+      const dk = String(dayNum);
+      state.slidePositions[dk] = idx;
+      const cur = new Set(state.slidesViewed[dk] || []);
+      cur.add(idx);
+      state.slidesViewed[dk] = Array.from(cur).sort((a, b) => a - b);
+      persistSession(false);
+    }
+
     function renderPptView() {
       const d = curDayObj();
       if (!d) return;
       const slides = d.slides || [];
-      if (state.slideIdx >= slides.length) state.slideIdx = 0;
+      preloadDaySlides(d.day);
+      if (state.slideIdx >= slides.length) state.slideIdx = Math.max(0, slides.length - 1);
+      if (slides.length) recordSlideRead(d.day, state.slideIdx);
 
       $("pptDayPill").textContent = `DAY ${String(d.day).padStart(2, "0")}`;
       $("pptHeaderTitle").textContent = d.title;
@@ -1740,7 +2323,7 @@
       $("slideMainImg").src = slides[state.slideIdx] || "";
 
       $("pptStrip").innerHTML = slides
-        .map((url, idx) => `<div class="thumb ${idx === state.slideIdx ? "active" : ""}" data-sidx="${idx}"><img src="${url}" loading="lazy" alt="第${idx + 1}页" /></div>`)
+        .map((url, idx) => `<div class="thumb ${idx === state.slideIdx ? "active" : ""}" data-sidx="${idx}"><img src="${url}" decoding="async" alt="第${idx + 1}页" /></div>`)
         .join("");
       $("pptStrip").querySelectorAll("[data-sidx]").forEach((el) => {
         el.addEventListener("click", () => {
@@ -1775,6 +2358,8 @@
           <button class="ex-tab ${p.id === state.currentPid ? "active" : ""}" data-pid="${esc(p.id)}">
             <span class="ex-dot ${ok ? "solved" : ""}"></span>
             <span>${i + 1}. ${esc(p.title)}</span>
+            ${p.custom ? `<span class="quiet-badge" style="padding:1px 5px; font-size:10px;">巩固</span>` : ""}
+            ${gradeBadgeHtml(p.id)}
             <span class="micro-tag ${p.type === "sql" ? "mt-sql" : "mt-py"}">${p.type === "sql" ? "SQL" : "PY"}</span>
           </button>`;
       }).join("");
@@ -1787,6 +2372,7 @@
       const p = curProblem();
       if (!p) return;
       const ok = state.solved.has(p.id);
+      const st = state.stats[p.id];
 
       let tblHtml = "";
       if (p.type === "sql" && p.tables && p.tables.length) {
@@ -1816,17 +2402,19 @@
           <span class="quiet-badge">Day ${String(p.day || 1).padStart(2, "0")}</span>
           <span class="micro-tag ${p.type === "sql" ? "mt-sql" : "mt-py"}">${p.type === "sql" ? "SQL" : "Python"}</span>
           <span class="quiet-badge">${esc(p.difficulty || "练习")}</span>
+          ${p.custom ? `<span class="quiet-badge">GPT 巩固题</span>` : ""}
           ${ok ? `<span class="quiet-badge ok">✓ 已通过</span>` : ""}
+          ${st && st.best_score !== null && st.best_score !== undefined ? `<span class="grade-pill g-${esc(st.best_grade)}">${st.best_score} 分 · ${esc(st.best_grade)}</span>` : ""}
         </div>
         <h1 class="p-title">${esc(p.title)}</h1>
         <div class="prose">${md(p.description)}</div>
         ${tblHtml}
         <div class="disclosure-group">
-          <details class="disclosure">
+          <details class="disclosure" id="discHint">
             <summary><span>思路提示</span><span style="color:var(--ink-3); font-size:11px;">展开</span></summary>
             <div class="disclosure-body">${md(p.hint || "先拆解输入与输出要求，再一步步写出最小可运行查询。")}</div>
           </details>
-          <details class="disclosure">
+          <details class="disclosure" id="discRef">
             <summary><span>参考答案</span><span style="color:var(--ink-3); font-size:11px;">展开</span></summary>
             <div class="disclosure-body">
               <pre class="ref-code">${hl(p.solution || "", p.type)}</pre>
@@ -1835,6 +2423,10 @@
               </div>
             </div>
           </details>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--bg-surface);">
+            <span style="font-size:12px; color:var(--ink-2);">专属题目阐述 MD · 喂给 GPT 生成同类巩固题</span>
+            <button class="btn" id="btnOpenProbMd" style="height:26px; font-size:12px;">查看 MD / 巩固出题 →</button>
+          </div>
         </div>
       `;
 
@@ -1844,9 +2436,16 @@
       $("problemScroll").querySelectorAll("th[data-col]").forEach((th) => {
         th.addEventListener("click", () => { insertAt(th.dataset.col); toast(`已插入 ${th.dataset.col}`); });
       });
+      const discHint = $("discHint");
+      if (discHint) discHint.addEventListener("toggle", () => { if (discHint.open) recordFocusEvent(p.id, "hint"); });
+      const discRef = $("discRef");
+      if (discRef) discRef.addEventListener("toggle", () => { if (discRef.open) recordFocusEvent(p.id, "view_solution"); });
+      const openMdBtn = $("btnOpenProbMd");
+      if (openMdBtn) openMdBtn.addEventListener("click", () => openWorkshop("export", "problem", p.id));
       const applyBtn = $("btnApplyRef");
       if (applyBtn) {
         applyBtn.addEventListener("click", () => {
+          recordFocusEvent(p.id, "apply_solution");
           setEdMode("code");
           $("edTa").value = p.solution || "";
           syncEd();
@@ -2407,6 +3006,32 @@
 
     const TRAY_BREAK_CLAUSES = new Set(["FROM", "LEFT JOIN", "INNER JOIN", "RIGHT JOIN", "JOIN", "WHERE", "GROUP BY", "HAVING", "ORDER BY", "LIMIT", "UNION ALL", "UNION"]);
 
+    function serializePlacedBlocks() {
+      return state.blkPlaced.map((it) => (it.nl ? { nl: true } : { text: it.text, kind: it.kind || "id" }));
+    }
+
+    function restorePlacedBlocks(savedList) {
+      if (!Array.isArray(savedList) || !savedList.length) return [];
+      const usedIds = new Set();
+      const restored = [];
+      for (const item of savedList) {
+        if (item && item.nl) {
+          restored.push({ nl: true });
+          continue;
+        }
+        const txt = typeof item === "string" ? item : (item && item.text);
+        if (!txt) continue;
+        const match = state.blkPool.find((b) => !usedIds.has(b.id) && b.text === txt);
+        if (match) {
+          usedIds.add(match.id);
+          restored.push(match);
+        } else {
+          restored.push({ id: "r" + restored.length, text: txt, kind: (item && item.kind) || "id" });
+        }
+      }
+      return restored;
+    }
+
     function syncBlocks() {
       let raw = "";
       state.blkPlaced.forEach((it, i) => {
@@ -2422,6 +3047,11 @@
       });
       const trimmed = raw.trim();
       $("edTa").value = trimmed ? formatSqlReadable(trimmed + ";") : "";
+      const p = curProblem();
+      if (p) {
+        state.blockDrafts[p.id] = serializePlacedBlocks();
+        if (state.blkPlaced.length > 0) recordFocusEvent(p.id, "blocks");
+      }
       syncEd();
       scheduleSave();
     }
@@ -2456,7 +3086,7 @@
       });
     }
 
-    function setEdMode(mode) {
+    function setEdMode(mode, persist = true) {
       const p = curProblem();
       if (!p || p.type !== "sql") mode = "code";
       state.edMode = mode;
@@ -2472,31 +3102,47 @@
         syncEd();
         requestAnimationFrame(() => syncEd());
       }
+      if (persist) persistSession(false);
     }
 
-    function openProblem(pid) {
+    function openProblem(pid, opts = {}) {
       const p = state.problems.find((x) => x.id === pid);
       if (!p) return;
+      // Switch away cleanly: flush previous problem's draft & accumulated focus time first
+      if (state.currentPid && state.currentPid !== pid) {
+        flushDraftNow(false);
+        flushFocusNow(false, { problem_id: state.currentPid });
+      }
       state.currentPid = pid;
       state.currentDay = p.day || 1;
       state.activeTblIdx = 0;
       state.activeCaseIdx = 0;
+      state.focusLastActiveAt = Date.now();
       localStorage.setItem("lc3_day", String(state.currentDay));
 
       $("edLangLabel").textContent = p.type === "sql" ? "SQL · SQLite 3.49" : "Python 3.12";
       $("sqlModeSeg").style.display = p.type === "sql" ? "inline-flex" : "none";
       $("btnFormatSql").style.display = p.type === "sql" ? "inline-flex" : "none";
       state.blkPool = p.type === "sql" ? buildSqlBlocks(p.solution) : [];
-      state.blkPlaced = [];
-      setEdMode("code");
+      state.blkPlaced = p.type === "sql" ? restorePlacedBlocks(state.blockDrafts[pid]) : [];
+      const initMode = opts.restoreMode && p.type === "sql" ? opts.restoreMode : "code";
+      setEdMode(initMode, false);
 
-      const draft = state.drafts[pid];
+      let draft = state.drafts[pid];
+      // Merge crash-backup localStorage cache if backend draft is missing
+      if (draft === undefined) {
+        try {
+          const cached = localStorage.getItem("lc3_draft_" + pid);
+          if (cached !== null) draft = cached;
+        } catch {}
+      }
       let initCode = draft !== undefined ? draft : (p.starter_code || "");
       // 如果旧草稿是单行长 SQL（如早期积木拼成的单行），自动按阅读逻辑整理换行
       if (p.type === "sql" && initCode && !initCode.includes("\n") && initCode.length > 48 && /\bSELECT\b/i.test(initCode)) {
         initCode = formatSqlReadable(initCode);
       }
       $("edTa").value = initCode;
+      $("saveState").textContent = draft !== undefined ? "已同步" : "";
       syncEd();
       requestAnimationFrame(() => syncEd());
 
@@ -2504,25 +3150,31 @@
       renderDayDropdown();
       renderDayRibbon();
       renderProblemLeft();
+      updateTimerUi();
 
       $("elapsedLabel").textContent = "";
       state.lastJudge = null;
       $("consoleScroll").innerHTML = `<div class="empty-console">编写完成后按 Ctrl + Enter 即可实时运行并校验结果</div>`;
+      if (!opts.skipPersist) persistSession(false);
     }
 
     function selectDay(dayNum, targetView = "ppt") {
       state.currentDay = dayNum;
-      state.slideIdx = 0;
+      const savedSlide = state.slidePositions[String(dayNum)];
+      state.slideIdx = typeof savedSlide === "number" && savedSlide >= 0 ? savedSlide : 0;
       localStorage.setItem("lc3_day", String(dayNum));
       const list = dayProblems(dayNum);
       if (!list.some((p) => p.id === state.currentPid) && list.length) {
         state.currentPid = list[0].id;
       }
       setView(targetView);
-      if (targetView === "practice" && state.currentPid) openProblem(state.currentPid);
     }
 
-    function setView(v) {
+    function setView(v, opts = {}) {
+      if (state.view === "practice" && v !== "practice" && state.currentPid) {
+        flushDraftNow(false);
+        flushFocusNow(false, { problem_id: state.currentPid });
+      }
       state.view = v;
       $("viewOverview").classList.toggle("active", v === "overview");
       $("viewPpt").classList.toggle("active", v === "ppt");
@@ -2530,16 +3182,22 @@
       document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
       updateProgressHeaders();
       renderDayDropdown();
-      if (v === "overview") renderOverview();
-      else if (v === "ppt") renderPptView();
-      else if (v === "practice") {
-        const list = dayProblems(state.currentDay);
-        if (!state.currentPid || !list.some((p) => p.id === state.currentPid)) {
-          if (list.length) openProblem(list[0].id);
-        } else {
-          openProblem(state.currentPid);
+      if (v === "overview") {
+        renderOverview();
+      } else if (v === "ppt") {
+        const savedSlide = state.slidePositions[String(state.currentDay)];
+        if (!opts.keepSlideIdx && typeof savedSlide === "number" && savedSlide >= 0) {
+          state.slideIdx = savedSlide;
         }
+        renderPptView();
+      } else if (v === "practice") {
+        const list = dayProblems(state.currentDay);
+        const targetPid = (state.currentPid && list.some((p) => p.id === state.currentPid))
+          ? state.currentPid
+          : (list.length ? list[0].id : null);
+        if (targetPid) openProblem(targetPid, { restoreMode: opts.restoreMode, skipPersist: opts.skipPersist });
       }
+      if (!opts.skipPersist) persistSession(false);
     }
 
     // ================= Judge Console Rendering =================
@@ -2578,6 +3236,36 @@
       return `<button class="btn" id="btnGoNext" data-next-ov="1">返回课程总览</button>`;
     }
 
+    function scoreCardHtml(sc) {
+      if (!sc || !sc.breakdown) return "";
+      const b = sc.breakdown;
+      const g = sc.grade || "A";
+      const advice = g === "S"
+        ? "面试级秒杀表现！可以点右侧用 GPT 生成一道进阶变式题。"
+        : g === "A"
+          ? "掌握扎实！可以继续下一题或生成同类变式巩固。"
+          : g === "B"
+            ? "基本过关，建议稍后点「盲刷重测」脱离辅助再手写一遍。"
+            : "依赖了较多提示/答案，建议立刻让 GPT 出 1 道拆解巩固题强化薄弱点。";
+      return `
+        <div class="score-card">
+          <div class="sc-top">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="sc-score-num">${sc.score} 分</span>
+              <span class="grade-pill g-${esc(g)}">${esc(g)} 级</span>
+              <span style="font-size:12px; color:var(--ink-2);">${esc(advice)}</span>
+            </div>
+            <button class="btn" id="btnGenDrillFromScore" style="height:26px; font-size:12px;">用 GPT 出巩固题 →</button>
+          </div>
+          <div class="sc-bars">
+            <span class="sc-pill">正确性 ${b.correctness}/40</span>
+            <span class="sc-pill">一次精准度 ${b.accuracy}/20（错 ${b.failed_attempts} 次）</span>
+            <span class="sc-pill">耗时效率 ${b.speed}/20（${fmtClock(b.elapsed_sec)} / 基准 ${Math.round(b.target_sec / 60)}m）</span>
+            <span class="sc-pill">独立完成度 ${b.independence}/20</span>
+          </div>
+        </div>`;
+    }
+
     function renderJudge(res) {
       state.lastJudge = res;
       const p = curProblem();
@@ -2587,10 +3275,11 @@
         let html = "";
         if (res.status === "accepted") {
           html += `<div class="verdict v-ok"><div><div class="v-head">✓ 通过 (Accepted)</div><div class="v-msg">查询结果与预期完全一致。</div></div>${nextActionButton()}</div>`;
+          if (res.score_card) html += scoreCardHtml(res.score_card);
         } else if (res.status === "wrong_answer") {
-          html += `<div class="verdict v-err"><div><div class="v-head">结果与预期不符</div><div class="v-msg">${esc(res.diff_reason || "请对比下方输出差异。")}</div></div><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制并问 AI</button></div>`;
+          html += `<div class="verdict v-err"><div><div class="v-head">结果与预期不符</div><div class="v-msg">${esc(res.diff_reason || "请对比下方输出差异。")}</div></div><div style="display:flex; gap:6px;"><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制并问 AI</button><button class="btn" id="btnGenDrillFromScore" style="height:28px; font-size:12px;">出巩固题</button></div></div>`;
         } else if (res.status === "ran") {
-          html += `<div class="verdict v-neutral"><div><div class="v-head">试运行完成 · ${res.actual.rows.length} 行</div><div class="v-msg">核对无误后点击「提交判题」记录进度。</div></div></div>`;
+          html += `<div class="verdict v-neutral"><div><div class="v-head">试运行完成 · ${res.actual.rows.length} 行</div><div class="v-msg">核对无误后点击「提交判题」记录进度与评分。</div></div></div>`;
         } else {
           html += `<div class="verdict v-warn"><div><div class="v-head">SQL 执行报错</div></div><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制报错问 AI</button></div><pre class="err-block">${esc(res.error || "未知错误")}</pre>`;
           if (res.friendly_tip) html += `<div class="tip-strip">${esc(res.friendly_tip)}</div>`;
@@ -2607,9 +3296,10 @@
         let html = "";
         if (res.status === "accepted") {
           html += `<div class="verdict v-ok"><div><div class="v-head">✓ 全部通过 (${res.results.length} / ${res.results.length})</div><div class="v-msg">所有测试用例验证成功。</div></div>${nextActionButton()}</div>`;
+          if (res.score_card) html += scoreCardHtml(res.score_card);
         } else if (res.status === "wrong_answer") {
           const n = res.results.filter((r) => r.passed).length;
-          html += `<div class="verdict v-err"><div><div class="v-head">未通过 (${n} / ${res.results.length})</div><div class="v-msg">选择下方失败用例检查输入与输出差异。</div></div><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制并问 AI</button></div>`;
+          html += `<div class="verdict v-err"><div><div class="v-head">未通过 (${n} / ${res.results.length})</div><div class="v-msg">选择下方失败用例检查输入与输出差异。</div></div><div style="display:flex; gap:6px;"><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制并问 AI</button><button class="btn" id="btnGenDrillFromScore" style="height:28px; font-size:12px;">出巩固题</button></div></div>`;
         } else {
           html += `<div class="verdict v-warn"><div><div class="v-head">${res.status === "timeout" ? "运行超时" : "运行报错"}</div></div><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制报错问 AI</button></div><pre class="err-block">${esc(res.error || "未知错误")}</pre>`;
         }
@@ -2640,6 +3330,11 @@
         });
       }
 
+      const drillBtn = $("btnGenDrillFromScore");
+      if (drillBtn) {
+        drillBtn.addEventListener("click", () => openWorkshop("export", "problem", p.id));
+      }
+
       const nb = $("btnGoNext");
       if (nb) {
         nb.addEventListener("click", () => {
@@ -2667,7 +3362,9 @@
         throw new Error(`后端返回数据格式异常（HTTP ${r.status}），请双击桌面「LocalCode 刷题软件」重新启动。`);
       }
       if (!r.ok) {
-        throw new Error(data.error || `请求失败（HTTP ${r.status}）`);
+        const err = new Error(data.error || `请求失败（HTTP ${r.status}）`);
+        err.data = data;
+        throw err;
       }
       return data;
     }
@@ -2679,8 +3376,30 @@
         state.problems = d.problems || [];
         state.solved = new Set(d.solved || []);
         state.drafts = d.drafts || {};
+        state.blockDrafts = d.block_drafts || {};
+        state.stats = d.stats || {};
+        state.focus = d.focus || { total_focus_sec: 0, total_pomodoros: 0, daily: {} };
+        const sess = d.session || {};
+        state.slidePositions = sess.slide_positions || {};
+        state.slidesViewed = sess.slides_viewed || {};
+
         if (!preserve) {
-          setView("overview");
+          let localSess = null;
+          try { localSess = JSON.parse(localStorage.getItem("lc3_session") || "null"); } catch {}
+          const mergedDay = Number(sess.current_day || (localSess && localSess.current_day) || state.currentDay || 1);
+          const mergedView = sess.view || (localSess && localSess.view) || "overview";
+          const mergedPid = sess.current_pid || (localSess && localSess.current_pid) || null;
+          const mergedMode = sess.ed_mode || (localSess && localSess.ed_mode) || "code";
+
+          state.currentDay = state.days.some((x) => x.day === mergedDay) ? mergedDay : 1;
+          if (mergedPid && state.problems.some((x) => x.id === mergedPid)) {
+            state.currentPid = mergedPid;
+          }
+          const savedSlide = state.slidePositions[String(state.currentDay)];
+          state.slideIdx = typeof savedSlide === "number" && savedSlide >= 0 ? savedSlide : 0;
+
+          setView(mergedView, { restoreMode: mergedMode, skipPersist: true });
+          preloadDaySlides(state.currentDay);
         } else {
           updateProgressHeaders();
           renderDayDropdown();
@@ -2688,16 +3407,42 @@
           else if (state.view === "ppt") renderPptView();
           else { renderDayRibbon(); renderProblemLeft(); }
         }
+        updateTimerUi();
       } catch (e) {
         $("daysGrid").innerHTML = `<div class="tip-strip" style="grid-column:1/-1;"><strong>未能连接到 LocalCode 本地后端</strong><br/>${esc(e.message)}</div>`;
         toast("连接后端失败，请双击桌面「LocalCode 刷题软件」启动");
       }
     }
 
+    function flushDraftNow(useBeacon = false) {
+      const p = curProblem();
+      if (!p) return;
+      clearTimeout(state.saveTimer);
+      const code = $("edTa").value;
+      state.drafts[p.id] = code;
+      try { localStorage.setItem("lc3_draft_" + p.id, code); } catch {}
+      const payload = {
+        problem_id: p.id,
+        code,
+        block_draft: p.type === "sql" ? serializePlacedBlocks() : undefined,
+      };
+      if (useBeacon) {
+        sendBeaconJson("/api/save", payload);
+        return;
+      }
+      fetch("/api/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).then(() => { $("saveState").textContent = "已保存"; }).catch(() => { $("saveState").textContent = "本地已缓存"; });
+    }
+
     function scheduleSave() {
       const p = curProblem();
       if (!p) return;
-      state.drafts[p.id] = $("edTa").value;
+      const code = $("edTa").value;
+      state.drafts[p.id] = code;
+      try { localStorage.setItem("lc3_draft_" + p.id, code); } catch {}
       $("saveState").textContent = "输入中";
       clearTimeout(state.saveTimer);
       state.saveTimer = setTimeout(async () => {
@@ -2705,27 +3450,41 @@
           await apiJson("/api/save", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ problem_id: p.id, code: $("edTa").value }),
+            body: JSON.stringify({
+              problem_id: p.id,
+              code: $("edTa").value,
+              block_draft: p.type === "sql" ? serializePlacedBlocks() : undefined,
+            }),
           });
           $("saveState").textContent = "已保存";
         } catch {
-          $("saveState").textContent = "未连接后端";
+          $("saveState").textContent = "本地已缓存";
         }
-      }, 500);
+      }, 300);
     }
 
     async function runCode(mode) {
       const p = curProblem();
       if (!p) return;
+      const elapsedDelta = state.pendingProbSec;
+      state.pendingProbSec = 0;
       $("consoleScroll").innerHTML = `<div class="empty-console">正在执行...</div>`;
       try {
         const res = await apiJson("/api/run", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ problem_id: p.id, code: $("edTa").value, mode }),
+          body: JSON.stringify({
+            problem_id: p.id,
+            code: $("edTa").value,
+            mode,
+            elapsed_delta_sec: elapsedDelta,
+          }),
         });
         if (res.solved) state.solved = new Set(res.solved);
+        if (res.stats) state.stats = res.stats;
+        if (res.focus) state.focus = res.focus;
         state.drafts[p.id] = $("edTa").value;
+        try { localStorage.setItem("lc3_draft_" + p.id, $("edTa").value); } catch {}
         if (p.type === "python" && res.results) {
           const fi = res.results.findIndex((x) => !x.passed);
           state.activeCaseIdx = fi >= 0 ? fi : 0;
@@ -2735,6 +3494,7 @@
         renderDayDropdown();
         renderDayRibbon();
         renderProblemLeft();
+        updateTimerUi();
       } catch (e) {
         $("consoleScroll").innerHTML = `<div class="verdict v-warn"><div><div class="v-head">连接本地服务失败</div><div class="v-msg">${esc(e.message)}</div></div></div>`;
       }
@@ -2817,7 +3577,9 @@
         $("peekOverlay").classList.remove("open");
         $("importOverlay").classList.remove("open");
         $("dayMenu").classList.remove("open");
-      } else if (state.view === "ppt" && !$("cmdOverlay").classList.contains("open")) {
+        $("aiMenu").classList.remove("open");
+        $("focusPop").classList.remove("open");
+      } else if (state.view === "ppt" && !$("cmdOverlay").classList.contains("open") && !$("importOverlay").classList.contains("open")) {
         const d = curDayObj();
         if (!d) return;
         if (e.key === "ArrowLeft" && state.slideIdx > 0) { state.slideIdx--; renderPptView(); }
@@ -2825,8 +3587,8 @@
       } else if ($("peekOverlay").classList.contains("open")) {
         const d = curDayObj();
         if (!d) return;
-        if (e.key === "ArrowLeft" && state.peekSlideIdx > 0) { state.peekSlideIdx--; renderPeek(); }
-        if (e.key === "ArrowRight" && state.peekSlideIdx < d.slides.length - 1) { state.peekSlideIdx++; renderPeek(); }
+        if (e.key === "ArrowLeft" && state.peekSlideIdx > 0) { state.peekSlideIdx--; recordSlideRead(state.currentDay, state.peekSlideIdx); renderPeek(); }
+        if (e.key === "ArrowRight" && state.peekSlideIdx < d.slides.length - 1) { state.peekSlideIdx++; recordSlideRead(state.currentDay, state.peekSlideIdx); renderPeek(); }
       }
     });
 
@@ -2859,6 +3621,7 @@
     document.addEventListener("click", () => {
       $("dayMenu").classList.remove("open");
       $("aiMenu").classList.remove("open");
+      $("focusPop").classList.remove("open");
     });
 
     // ================= AI Split Dock & Context Prompt Copy =================
@@ -2991,11 +3754,17 @@
     $("btnOpenNativePpt").addEventListener("click", () => openNativePpt(state.currentDay));
     $("btnPptToPractice").addEventListener("click", () => selectDay(state.currentDay, "practice"));
 
-    $("btnPeekPpt").addEventListener("click", () => { state.peekSlideIdx = 0; renderPeek(); $("peekOverlay").classList.add("open"); });
+    $("btnPeekPpt").addEventListener("click", () => {
+      preloadDaySlides(state.currentDay);
+      const saved = state.slidePositions[String(state.currentDay)];
+      state.peekSlideIdx = typeof saved === "number" && saved >= 0 ? saved : 0;
+      renderPeek();
+      $("peekOverlay").classList.add("open");
+    });
     $("btnClosePeek").addEventListener("click", () => $("peekOverlay").classList.remove("open"));
     $("peekOverlay").addEventListener("click", (e) => { if (e.target === $("peekOverlay")) $("peekOverlay").classList.remove("open"); });
-    $("btnPeekPrev").addEventListener("click", () => { if (state.peekSlideIdx > 0) { state.peekSlideIdx--; renderPeek(); } });
-    $("btnPeekNext").addEventListener("click", () => { const d = curDayObj(); if (d && state.peekSlideIdx < d.slides.length - 1) { state.peekSlideIdx++; renderPeek(); } });
+    $("btnPeekPrev").addEventListener("click", () => { if (state.peekSlideIdx > 0) { state.peekSlideIdx--; recordSlideRead(state.currentDay, state.peekSlideIdx); renderPeek(); } });
+    $("btnPeekNext").addEventListener("click", () => { const d = curDayObj(); if (d && state.peekSlideIdx < d.slides.length - 1) { state.peekSlideIdx++; recordSlideRead(state.currentDay, state.peekSlideIdx); renderPeek(); } });
     $("btnPeekNative").addEventListener("click", () => openNativePpt(state.currentDay));
 
     $("btnRun").addEventListener("click", () => runCode("run"));
@@ -3006,6 +3775,7 @@
       $("edTa").value = p.starter_code || "";
       syncEd();
       state.blkPlaced = [];
+      state.blockDrafts[p.id] = [];
       if (p.type === "sql") state.blkPool = buildSqlBlocks(p.solution);
       if (state.edMode === "blocks") renderBlocks();
       scheduleSave();
@@ -3052,59 +3822,466 @@
       applyTheme(THEMES[(i + 1) % THEMES.length].id);
     });
 
-    // Timer
-    $("btnTimer").addEventListener("click", () => {
-      state.timerOn = !state.timerOn;
-      if (state.timerOn) state.timerInt = setInterval(() => {
-        state.timerSec++;
-        $("btnTimer").textContent = `${String(Math.floor(state.timerSec / 60)).padStart(2, "0")}:${String(state.timerSec % 60).padStart(2, "0")}`;
-      }, 1000);
-      else clearInterval(state.timerInt);
-    });
-    $("btnTimer").addEventListener("dblclick", () => { state.timerSec = 0; $("btnTimer").textContent = "00:00"; });
+    // ================= Focus System: Auto Timer, Pomodoro & Zen Mode =================
+    function applyZenMode(on) {
+      state.zenMode = Boolean(on);
+      document.body.classList.toggle("zen-mode", state.zenMode);
+      if ($("chkZenMode")) $("chkZenMode").checked = state.zenMode;
+      localStorage.setItem("lc3_zen", state.zenMode ? "1" : "0");
+    }
+    applyZenMode(state.zenMode);
 
-    // Cmd+K, Refresh & Import
+    ["keydown", "mousedown", "wheel", "input"].forEach((ev) => {
+      window.addEventListener(ev, () => { state.focusLastActiveAt = Date.now(); }, { passive: true });
+    });
+
+    $("btnTimer").addEventListener("click", (e) => {
+      e.stopPropagation();
+      $("dayMenu").classList.remove("open");
+      $("aiMenu").classList.remove("open");
+      $("focusPop").classList.toggle("open");
+      updateTimerUi();
+    });
+    $("focusPop").addEventListener("click", (e) => e.stopPropagation());
+    $("btnFocusToggle").addEventListener("click", () => {
+      state.focusPaused = !state.focusPaused;
+      state.focusLastActiveAt = Date.now();
+      updateTimerUi();
+      toast(state.focusPaused ? "已暂停本题专注计时" : "已恢复专注计时");
+    });
+    $("btnBlindRetry").addEventListener("click", async () => {
+      const p = curProblem();
+      if (!p) return;
+      state.pendingProbSec = 0;
+      $("edTa").value = p.starter_code || "";
+      state.blkPlaced = [];
+      state.blockDrafts[p.id] = [];
+      setEdMode("code");
+      syncEd();
+      await flushFocusNow(false, { problem_id: p.id, event: "reset_attempt" });
+      scheduleSave();
+      renderProblemLeft();
+      renderDayRibbon();
+      updateTimerUi();
+      $("focusPop").classList.remove("open");
+      toast("已开启盲刷重测：清空计时与辅助记录，冲刺 S 级！");
+    });
+    $("focusPop").querySelectorAll("[data-pomo]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mins = Number(btn.dataset.pomo || 25);
+        state.pomoDurationSec = mins * 60;
+        state.pomoRemainingSec = state.pomoDurationSec;
+        state.pomoActive = true;
+        state.focusPaused = false;
+        state.focusLastActiveAt = Date.now();
+        $("focusPop").querySelectorAll("[data-pomo]").forEach((b) => b.classList.toggle("active", b === btn));
+        updateTimerUi();
+        toast(`已启动 ${mins} 分钟专注番茄钟`);
+      });
+    });
+    $("btnPomoStop").addEventListener("click", () => {
+      state.pomoActive = false;
+      state.pomoRemainingSec = 0;
+      $("focusPop").querySelectorAll("[data-pomo]").forEach((b) => b.classList.remove("active"));
+      updateTimerUi();
+      toast("已停止番茄倒计时");
+    });
+    $("chkZenMode").addEventListener("change", (e) => applyZenMode(e.target.checked));
+
+    // 1-second focus & Pomodoro tick + periodic sync every 15s
+    setInterval(() => {
+      const idleMs = Date.now() - state.focusLastActiveAt;
+      const activelyStudying = !document.hidden && !state.focusPaused && (idleMs < 90000 || state.pomoActive);
+      if (activelyStudying) {
+        if (state.view === "practice" || state.view === "ppt" || state.pomoActive) {
+          state.pendingFocusSec += 1;
+        }
+        if (state.view === "practice" && state.currentPid) {
+          state.pendingProbSec += 1;
+        }
+      }
+      if (state.pomoActive) {
+        if (state.pomoRemainingSec > 1) {
+          state.pomoRemainingSec -= 1;
+        } else {
+          state.pomoActive = false;
+          state.pomoRemainingSec = 0;
+          $("focusPop").querySelectorAll("[data-pomo]").forEach((b) => b.classList.remove("active"));
+          flushFocusNow(false, { pomodoro_done: 1 });
+          toast("恭喜完成 1 个专注番茄钟！可起身喝口水休息 5 分钟");
+        }
+      }
+      if (state.pendingFocusSec >= 15 || state.pendingProbSec >= 15) {
+        flushFocusNow(false);
+      }
+      updateTimerUi();
+    }, 1000);
+
+    // Crash-proof flush when closing window or refreshing page
+    window.addEventListener("pagehide", () => {
+      flushDraftNow(true);
+      flushFocusNow(true);
+      persistSession(true);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        flushDraftNow(true);
+        flushFocusNow(true);
+        persistSession(true);
+      } else {
+        state.focusLastActiveAt = Date.now();
+      }
+    });
+
+    // ================= Cmd+K, Refresh & Unified GPT MD Workshop =================
     $("btnCmdK").addEventListener("click", () => { $("cmdOverlay").classList.add("open"); $("cmdInput").value = ""; renderCmd(); setTimeout(() => $("cmdInput").focus(), 20); });
     $("cmdInput").addEventListener("input", renderCmd);
     $("cmdOverlay").addEventListener("click", (e) => { if (e.target === $("cmdOverlay")) $("cmdOverlay").classList.remove("open"); });
-    $("btnRefresh").addEventListener("click", () => { location.reload(); });
+    $("btnRefresh").addEventListener("click", () => {
+      flushDraftNow(true);
+      flushFocusNow(true);
+      persistSession(true);
+      setTimeout(() => location.reload(), 60);
+    });
 
-    $("btnOpenImport").addEventListener("click", () => $("importOverlay").classList.add("open"));
+    function setWorkshopTab(tab) {
+      state.wsTab = tab;
+      document.querySelectorAll("[data-wstab]").forEach((b) => b.classList.toggle("active", b.dataset.wstab === tab));
+      $("wsPaneExport").classList.toggle("active", tab === "export");
+      $("wsPaneImport").classList.toggle("active", tab === "import");
+      if (tab === "import") {
+        renderCustomProblemsList();
+        updateImportPreview();
+      }
+    }
+
+    function populateWorkshopSelect(scope, preferredId = null) {
+      state.wsScope = scope;
+      document.querySelectorAll("[data-wsscope]").forEach((b) => b.classList.toggle("active", b.dataset.wsscope === scope));
+      const sel = $("wsTargetSelect");
+      if (scope === "day") {
+        sel.innerHTML = state.days
+          .map((d) => `<option value="${d.day}">Day ${String(d.day).padStart(2, "0")} · ${esc(d.title)}</option>`)
+          .join("");
+        sel.value = String(preferredId || state.currentDay || 1);
+      } else {
+        sel.innerHTML = state.problems
+          .map((p) => `<option value="${esc(p.id)}">[D${String(p.day || 1).padStart(2, "0")} · ${p.type.toUpperCase()}] ${esc(p.title)} (${esc(p.id)})</option>`)
+          .join("");
+        const fallback = state.currentPid || (state.problems[0] && state.problems[0].id) || "";
+        sel.value = preferredId && state.problems.some((p) => p.id === preferredId) ? preferredId : fallback;
+      }
+    }
+
+    function refreshWorkshopPreviewText() {
+      if (!state.wsSpecData) return;
+      const includeContract = $("chkIncludeContract").checked;
+      $("wsMdPreview").value = includeContract ? state.wsSpecData.gpt_bundle : state.wsSpecData.raw_md;
+      $("wsSpecPath").textContent = state.wsSpecData.file_path
+        ? state.wsSpecData.file_path.split(/[\\/]/).slice(-2).join("/")
+        : "";
+    }
+
+    async function loadWorkshopSpec() {
+      const scope = state.wsScope;
+      const val = $("wsTargetSelect").value;
+      $("wsMdPreview").value = "正在加载专属 Markdown 与学习画像...";
+      let lastErr = "";
+      if (scope === "problem" && val === state.currentPid && state.lastJudge) {
+        if (state.lastJudge.error) lastErr = state.lastJudge.error;
+        else if (state.lastJudge.diff_reason) lastErr = state.lastJudge.diff_reason;
+      }
+      try {
+        const res = await apiJson("/api/spec-md", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scope,
+            id: scope === "problem" ? val : null,
+            day: scope === "day" ? Number(val || 1) : state.currentDay,
+            last_error: lastErr,
+          }),
+        });
+        state.wsSpecData = res;
+        refreshWorkshopPreviewText();
+      } catch (e) {
+        $("wsMdPreview").value = "加载专属 MD 失败：" + e.message;
+      }
+    }
+
+    function openWorkshop(tab = "export", scope = null, preferredId = null) {
+      const autoScope = scope || (state.view === "practice" && state.currentPid ? "problem" : "day");
+      $("importOverlay").classList.add("open");
+      setWorkshopTab(tab);
+      populateWorkshopSelect(autoScope, preferredId);
+      loadWorkshopSpec();
+      renderCustomProblemsList();
+    }
+
+    function extractProblemsFromGptText(rawText) {
+      const txt = (rawText || "").trim();
+      if (!txt) return { ok: false, error: "请先粘贴 GPT 回复内容或 JSON。" };
+
+      const candidates = [];
+      // 1. Collect all ```json ... ``` or ``` ... ``` fenced code blocks
+      const fenceRe = /```(?:json)?\s*([\s\S]*?)```/gi;
+      let m;
+      while ((m = fenceRe.exec(txt)) !== null) {
+        if (m[1] && m[1].trim()) candidates.push(m[1].trim());
+      }
+      // 2. Also try raw text directly
+      candidates.push(txt);
+      // 3. Fallback: extract outermost [...] or {...}
+      const firstArr = txt.indexOf("["), lastArr = txt.lastIndexOf("]");
+      if (firstArr >= 0 && lastArr > firstArr) candidates.push(txt.slice(firstArr, lastArr + 1));
+      const firstObj = txt.indexOf("{"), lastObj = txt.lastIndexOf("}");
+      if (firstObj >= 0 && lastObj > firstObj) candidates.push(txt.slice(firstObj, lastObj + 1));
+
+      for (const cand of candidates) {
+        try {
+          const parsed = JSON.parse(cand);
+          if (Array.isArray(parsed) && parsed.length && typeof parsed[0] === "object") {
+            return { ok: true, problems: parsed };
+          }
+          if (parsed && typeof parsed === "object") {
+            if (Array.isArray(parsed.problems)) return { ok: true, problems: parsed.problems };
+            if (parsed.problem && typeof parsed.problem === "object") return { ok: true, problems: [parsed.problem] };
+            return { ok: true, problems: [parsed] };
+          }
+        } catch {}
+      }
+      return { ok: false, error: "未能从粘贴内容中识别出合法 JSON，请确认完整复制了 GPT 输出的 ```json ... ``` 代码块。" };
+    }
+
+    function updateImportPreview() {
+      const raw = $("importJson").value.trim();
+      const bar = $("importPreviewBar");
+      $("importErrorBox").style.display = "none";
+      if (!raw) {
+        bar.textContent = "";
+        return;
+      }
+      const res = extractProblemsFromGptText(raw);
+      if (!res.ok) {
+        bar.innerHTML = `<span style="color:var(--warn);">${esc(res.error)}</span>`;
+        return;
+      }
+      const summary = res.problems
+        .map((p) => `${p.id || "(未命名)"} (${String(p.type || "?").toUpperCase()} · Day ${p.day || 1})`)
+        .join("、");
+      bar.innerHTML = `<span style="color:var(--ok); font-weight:600;">✓ 已智能识别 ${res.problems.length} 道题：</span><span>${esc(summary)}</span>`;
+    }
+
+    function renderCustomProblemsList() {
+      const customs = state.problems.filter((p) => p.custom);
+      const wrap = $("customProblemsWrap");
+      const listEl = $("customProblemsList");
+      if (!customs.length) {
+        wrap.style.display = "none";
+        return;
+      }
+      wrap.style.display = "block";
+      listEl.innerHTML = customs.map((p) => `
+        <div class="custom-item">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <span class="micro-tag ${p.type === "sql" ? "mt-sql" : "mt-py"}">${p.type.toUpperCase()}</span>
+            <span style="font-family:var(--font-mono); color:var(--ink-3);">D${String(p.day || 1).padStart(2, "0")}</span>
+            <strong style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${esc(p.title)}</strong>
+            <span style="font-family:var(--font-mono); font-size:11px; color:var(--ink-3);">${esc(p.id)}</span>
+          </div>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            <button class="btn" data-go-custom="${esc(p.id)}" style="height:24px; font-size:11.5px; padding:0 8px;">去做</button>
+            <button class="btn btn-ghost" data-del-custom="${esc(p.id)}" style="height:24px; font-size:11.5px; padding:0 8px; color:var(--err);">删除</button>
+          </div>
+        </div>
+      `).join("");
+      listEl.querySelectorAll("[data-go-custom]").forEach((b) => {
+        b.addEventListener("click", () => {
+          $("importOverlay").classList.remove("open");
+          state.currentPid = b.dataset.goCustom;
+          const tp = curProblem();
+          if (tp) state.currentDay = tp.day || 1;
+          setView("practice");
+        });
+      });
+      listEl.querySelectorAll("[data-del-custom]").forEach((b) => {
+        b.addEventListener("click", async () => {
+          const pid = b.dataset.delCustom;
+          try {
+            await apiJson("/api/problems/delete", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ problem_id: pid }),
+            });
+            await loadAll(true);
+            renderCustomProblemsList();
+            populateWorkshopSelect(state.wsScope);
+            toast(`已删除巩固题 ${pid}`);
+          } catch (e) { toast("删除失败：" + e.message); }
+        });
+      });
+    }
+
+    $("btnOpenImport").addEventListener("click", () => openWorkshop("export"));
     $("btnCloseImport").addEventListener("click", () => $("importOverlay").classList.remove("open"));
     $("importOverlay").addEventListener("click", (e) => { if (e.target === $("importOverlay")) $("importOverlay").classList.remove("open"); });
+    document.querySelectorAll("[data-wstab]").forEach((b) => b.addEventListener("click", () => setWorkshopTab(b.dataset.wstab)));
+    document.querySelectorAll("[data-wsscope]").forEach((b) => b.addEventListener("click", () => {
+      populateWorkshopSelect(b.dataset.wsscope);
+      loadWorkshopSpec();
+    }));
+    $("wsTargetSelect").addEventListener("change", loadWorkshopSpec);
+    $("chkIncludeContract").addEventListener("change", refreshWorkshopPreviewText);
+    $("btnGoImportStep").addEventListener("click", () => setWorkshopTab("import"));
+
+    $("btnCopySpecOnly").addEventListener("click", async () => {
+      const txt = $("wsMdPreview").value;
+      if (!txt) return;
+      await copyTextToClipboard(txt);
+      toast("已复制专属 MD 规范，直接发给 GPT 即可");
+    });
+    $("btnCopySpecAndGpt").addEventListener("click", async () => {
+      const txt = $("wsMdPreview").value;
+      if (!txt) return;
+      await copyTextToClipboard(txt);
+      $("importOverlay").classList.remove("open");
+      toast("已复制专属 MD，切到右侧 GPT 按 Ctrl+V 发送即可出题");
+      await launchAiDock(state.aiProvider, false);
+    });
+    $("btnOpenSpecFile").addEventListener("click", async () => {
+      const scope = state.wsScope;
+      const val = $("wsTargetSelect").value;
+      try {
+        await apiJson("/api/open-md", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scope,
+            id: scope === "problem" ? val : null,
+            day: scope === "day" ? Number(val || 1) : state.currentDay,
+          }),
+        });
+        toast("已调用本地编辑器打开 .md 文件");
+      } catch (e) { toast(e.message); }
+    });
+    $("btnOpenGuideFile").addEventListener("click", async () => {
+      try {
+        await apiJson("/api/open-md", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ scope: "guide" }),
+        });
+        toast("已打开全局 GPT 出题规范手册");
+      } catch (e) { toast(e.message); }
+    });
+
+    $("importJson").addEventListener("input", updateImportPreview);
+    $("btnClearImport").addEventListener("click", () => { $("importJson").value = ""; updateImportPreview(); });
     $("btnTplSql").addEventListener("click", () => {
       $("importJson").value = JSON.stringify({
-        id: "custom-sql-1", day: state.currentDay, type: "sql", difficulty: "进阶",
-        title: "自定义 SQL 题", description: "按城市统计已支付总金额。", dataset: "ecommerce_core",
-        starter_code: "SELECT u.city, SUM(o.amount) AS total_sales\nFROM orders o INNER JOIN users u ON o.user_id = u.user_id\nWHERE o.status = 'paid' GROUP BY u.city ORDER BY total_sales DESC;",
-        hint: "JOIN 两表后按 city 分组求和。",
-        solution: "SELECT u.city, SUM(o.amount) AS total_sales FROM orders o INNER JOIN users u ON o.user_id = u.user_id WHERE o.status = 'paid' GROUP BY u.city ORDER BY total_sales DESC;",
-        order_sensitive: true, check_column_names: false
+        id: `drill-d${String(state.currentDay).padStart(2, "0")}-sql-1`,
+        day: state.currentDay,
+        type: "sql",
+        difficulty: "进阶",
+        title: "各城市有效外卖客单价统计",
+        description: "统计 `delivery_orders` 中已完成订单数 `>= 2` 的城市及其平均客单价。\n\n**输出要求：**\n- 输出 `city`、`order_cnt`、`avg_amount`（保留 2 位小数）\n- 按 `avg_amount` 降序排列",
+        tables: [
+          {
+            name: "delivery_orders",
+            label: "delivery_orders（外卖订单表）",
+            columns: ["order_id", "city", "amount", "status"],
+            rows: [
+              [1, "上海", 60.0, "completed"],
+              [2, "上海", 80.0, "completed"],
+              [3, "上海", 120.0, "cancelled"],
+              [4, "北京", 90.0, "completed"],
+              [5, "北京", 110.0, "completed"],
+              [6, "深圳", 150.0, "completed"]
+            ]
+          }
+        ],
+        starter_code: "-- 在此编写 SQL 查询\nSELECT\n",
+        hint: "先 WHERE 过滤 status = 'completed'，再 GROUP BY city，最后 HAVING COUNT(*) >= 2。",
+        solution: "SELECT\n    city,\n    COUNT(*) AS order_cnt,\n    ROUND(AVG(amount), 2) AS avg_amount\nFROM delivery_orders\nWHERE status = 'completed'\nGROUP BY city\nHAVING COUNT(*) >= 2\nORDER BY avg_amount DESC;",
+        order_sensitive: true,
+        check_column_names: true,
+        spec_md: "通过外卖取消单场景巩固 WHERE 与 HAVING 的执行顺序。"
       }, null, 2);
+      updateImportPreview();
     });
     $("btnTplPy").addEventListener("click", () => {
       $("importJson").value = JSON.stringify({
-        id: "custom-py-1", day: state.currentDay, type: "python", difficulty: "入门",
-        title: "反转字符串", description: "返回反转后的字符串。", entry_func: "reverse_str",
-        starter_code: "def reverse_str(s: str) -> str:\n    pass\n", hint: "使用切片 `s[::-1]`。",
-        solution: "def reverse_str(s: str) -> str:\n    return s[::-1]\n",
-        test_cases: [{ args: ["hello"], expected: "olleh" }]
+        id: `drill-d${String(state.currentDay).padStart(2, "0")}-py-1`,
+        day: state.currentDay,
+        type: "python",
+        difficulty: "进阶",
+        title: "找出首个只出现一次的状态码",
+        description: "给定整数数组 `codes`，返回第一个只出现一次的元素值；若不存在返回 `-1`（要求 O(n)）。",
+        entry_func: "first_unique_code",
+        starter_code: "def first_unique_code(codes: list[int]) -> int:\n    pass\n",
+        hint: "用 dict 统计频次后按原顺序扫描找次数为 1 的元素。",
+        solution: "def first_unique_code(codes: list[int]) -> int:\n    cnt = {}\n    for x in codes:\n        cnt[x] = cnt.get(x, 0) + 1\n    for x in codes:\n        if cnt[x] == 1:\n            return x\n    return -1\n",
+        validator: "exact",
+        test_cases: [
+          { args: [[4, 5, 1, 2, 0, 4]], expected: 5 },
+          { args: [[1, 1, 2, 2]], expected: -1 },
+          { args: [[]], expected: -1 },
+          { args: [[7]], expected: 7 },
+          { args: [[-3, -3, -1, 0, -1]], expected: 0 }
+        ],
+        spec_md: "巩固两遍扫描 + 哈希频次表及空数组/负数边界。"
       }, null, 2);
+      updateImportPreview();
     });
+
     $("btnDoImport").addEventListener("click", async () => {
+      const errBox = $("importErrorBox");
+      errBox.style.display = "none";
+      const parsed = extractProblemsFromGptText($("importJson").value);
+      if (!parsed.ok) {
+        errBox.textContent = parsed.error;
+        errBox.style.display = "block";
+        return;
+      }
+      const btn = $("btnDoImport");
+      btn.disabled = true;
+      btn.textContent = "沙箱校验中...";
       try {
-        const obj = JSON.parse($("importJson").value);
-        const arr = Array.isArray(obj) ? obj : [obj];
-        let last = null;
-        for (const p of arr) {
-          await apiJson("/api/problems", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ problem: p }) });
-          last = p;
-        }
+        const res = await apiJson("/api/problems", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ problems: parsed.problems }),
+        });
         $("importOverlay").classList.remove("open");
+        $("importJson").value = "";
         await loadAll(true);
-        if (last) { state.currentDay = last.day || 1; state.currentPid = last.id; setView("practice"); }
-        toast(`已导入 ${arr.length} 道新题`);
-      } catch (e) { toast("导入失败：" + e.message); }
+        const firstId = res.first_id || (parsed.problems[0] && parsed.problems[0].id);
+        const firstP = state.problems.find((x) => x.id === firstId);
+        if (firstP) {
+          state.currentDay = firstP.day || 1;
+          state.currentPid = firstP.id;
+          setView("practice");
+        }
+        toast(`沙箱校验通过！已导入 ${res.imported.length} 道巩固题并生成专属 MD`);
+      } catch (e) {
+        state.lastImportFixPrompt = (e.data && e.data.fix_prompt) || "";
+        errBox.innerHTML = `
+          <div><strong>导入自检未通过：</strong>${esc(e.message)}</div>
+          ${state.lastImportFixPrompt ? `<div style="margin-top:8px;"><button class="btn" id="btnCopyFixPrompt" style="height:26px; font-size:12px;">一键复制修正指令发给 GPT</button></div>` : ""}
+        `;
+        errBox.style.display = "block";
+        const fixBtn = $("btnCopyFixPrompt");
+        if (fixBtn) {
+          fixBtn.addEventListener("click", async () => {
+            await copyTextToClipboard(state.lastImportFixPrompt);
+            toast("已复制修正指令，直接粘贴回右侧 GPT 让它秒修");
+            await launchAiDock(state.aiProvider, false);
+          });
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "沙箱校验并一键导入";
+      }
     });
 
     applyFont();
