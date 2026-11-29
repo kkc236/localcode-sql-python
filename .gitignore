@@ -1,6 +1,8 @@
 # 个人刷题进度与运行时缓存（不提交到公共仓库）
 progress.json
 .runtime_port
+.launcher.log
+.server_stderr.log
 
 # Python
 __pycache__/

@@ -1655,13 +1655,11 @@
 
     async function openNativePpt(dayNum) {
       try {
-        const r = await fetch("/api/open-ppt", {
+        await apiJson("/api/open-ppt", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ day: dayNum }),
         });
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.error || "打开失败");
         toast(`已在 PowerPoint 中打开 Day ${dayNum} 课件`);
       } catch (e) {
         toast("无法打开原文件：" + e.message);
@@ -1995,22 +1993,47 @@
       }
     }
 
-    // ================= API =================
+    // ================= Safe JSON API Helper (never shows raw Unexpected token '<') =================
+    async function apiJson(url, opts = undefined) {
+      const r = await fetch(url, opts);
+      const ct = (r.headers.get("content-type") || "").toLowerCase();
+      const text = await r.text();
+      if (!ct.includes("application/json")) {
+        throw new Error(
+          `当前地址 (${location.origin}) 未连接到 LocalCode 专属后端（返回了 HTTP ${r.status} 网页）。请直接双击桌面「LocalCode 刷题软件」快捷方式启动，不要手动打开静态文件或旧端口。`
+        );
+      }
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        throw new Error(`后端返回数据格式异常（HTTP ${r.status}），请双击桌面「LocalCode 刷题软件」重新启动。`);
+      }
+      if (!r.ok) {
+        throw new Error(data.error || `请求失败（HTTP ${r.status}）`);
+      }
+      return data;
+    }
+
     async function loadAll(preserve = false) {
-      const r = await fetch("/api/problems");
-      const d = await r.json();
-      state.days = d.days || [];
-      state.problems = d.problems || [];
-      state.solved = new Set(d.solved || []);
-      state.drafts = d.drafts || {};
-      if (!preserve) {
-        setView("overview");
-      } else {
-        updateProgressHeaders();
-        renderDayDropdown();
-        if (state.view === "overview") renderOverview();
-        else if (state.view === "ppt") renderPptView();
-        else { renderDayRibbon(); renderProblemLeft(); }
+      try {
+        const d = await apiJson("/api/problems");
+        state.days = d.days || [];
+        state.problems = d.problems || [];
+        state.solved = new Set(d.solved || []);
+        state.drafts = d.drafts || {};
+        if (!preserve) {
+          setView("overview");
+        } else {
+          updateProgressHeaders();
+          renderDayDropdown();
+          if (state.view === "overview") renderOverview();
+          else if (state.view === "ppt") renderPptView();
+          else { renderDayRibbon(); renderProblemLeft(); }
+        }
+      } catch (e) {
+        $("daysGrid").innerHTML = `<div class="tip-strip" style="grid-column:1/-1;"><strong>未能连接到 LocalCode 本地后端</strong><br/>${esc(e.message)}</div>`;
+        toast("连接后端失败，请双击桌面「LocalCode 刷题软件」启动");
       }
     }
 
@@ -2022,13 +2045,15 @@
       clearTimeout(state.saveTimer);
       state.saveTimer = setTimeout(async () => {
         try {
-          await fetch("/api/save", {
+          await apiJson("/api/save", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ problem_id: p.id, code: $("edTa").value }),
           });
           $("saveState").textContent = "已保存";
-        } catch {}
+        } catch {
+          $("saveState").textContent = "未连接后端";
+        }
       }, 500);
     }
 
@@ -2037,12 +2062,11 @@
       if (!p) return;
       $("consoleScroll").innerHTML = `<div class="empty-console">正在执行...</div>`;
       try {
-        const r = await fetch("/api/run", {
+        const res = await apiJson("/api/run", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ problem_id: p.id, code: $("edTa").value, mode }),
         });
-        const res = await r.json();
         if (res.solved) state.solved = new Set(res.solved);
         state.drafts[p.id] = $("edTa").value;
         if (p.type === "python" && res.results) {
@@ -2055,7 +2079,7 @@
         renderDayRibbon();
         renderProblemLeft();
       } catch (e) {
-        $("consoleScroll").innerHTML = `<pre class="err-block">连接本地服务失败：${esc(e.message)}</pre>`;
+        $("consoleScroll").innerHTML = `<div class="verdict v-warn"><div><div class="v-head">连接本地服务失败</div><div class="v-msg">${esc(e.message)}</div></div></div>`;
       }
     }
 
@@ -2262,9 +2286,7 @@
         const arr = Array.isArray(obj) ? obj : [obj];
         let last = null;
         for (const p of arr) {
-          const r = await fetch("/api/problems", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ problem: p }) });
-          const d = await r.json();
-          if (!r.ok) throw new Error(d.error || "导入失败");
+          await apiJson("/api/problems", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ problem: p }) });
           last = p;
         }
         $("importOverlay").classList.remove("open");

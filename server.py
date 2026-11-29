@@ -10,6 +10,7 @@ import math
 import os
 from pathlib import Path
 import re
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -440,7 +441,15 @@ class TrainerHandler(BaseHTTPRequestHandler):
             return
 
         if raw_path == "/api/health":
-            self._send_json({"ok": True, "python": sys.version.split()[0], "sqlite": sqlite3.sqlite_version})
+            self._send_json({
+                "ok": True,
+                "app": "localcode",
+                "version": "3.1",
+                "pid": os.getpid(),
+                "port": self.server.server_port,
+                "python": sys.version.split()[0],
+                "sqlite": sqlite3.sqlite_version,
+            })
             return
 
         self._send_json({"error": "Not Found"}, status=404)
@@ -532,15 +541,27 @@ class TrainerHandler(BaseHTTPRequestHandler):
         self._send_json({"error": "Not Found"}, status=404)
 
 
+class ExclusiveThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = False
+
+    def server_bind(self) -> None:
+        if os.name == "nt" and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            try:
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            except OSError:
+                pass
+        super().server_bind()
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="LocalCode 3.0 沉浸式学习舱")
+    parser = argparse.ArgumentParser(description="LocalCode 3.1 沉浸式学习舱")
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--port", type=int, default=18765)
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
 
     url = f"http://{args.host}:{args.port}"
-    server = ThreadingHTTPServer((args.host, args.port), TrainerHandler)
+    server = ExclusiveThreadingHTTPServer((args.host, args.port), TrainerHandler)
     print(f"[LocalCode] Running at {url}", flush=True)
     if not args.no_browser:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
