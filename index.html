@@ -2427,10 +2427,10 @@
     }
     updateAiDockLabel();
 
-    async function launchAiDock(provider = state.aiProvider) {
+    async function launchAiDock(provider = state.aiProvider, toggleIfSame = false) {
       let url = state.aiCustomUrl;
       if (provider === "custom") {
-        const input = window.prompt("请输入你想在右侧分屏打开的 AI 网址（例如 https://chatgpt.com）：", url || "https://chatgpt.com");
+        const input = window.prompt("请输入你想在右侧内置浏览器打开的网址（例如 https://chatgpt.com）：", url || "https://chatgpt.com");
         if (!input || !input.trim()) return;
         url = input.trim();
         state.aiCustomUrl = url;
@@ -2439,6 +2439,19 @@
       state.aiProvider = provider;
       localStorage.setItem("lc3_ai_provider", provider);
       updateAiDockLabel();
+
+      // 如果运行在原生单窗口桌面软件 LocalCode.exe 内，直接展开同窗口内置 Edge 浏览器分屏！
+      if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
+        window.chrome.webview.postMessage(JSON.stringify({
+          type: "open_ai",
+          provider,
+          url,
+          toggle: toggleIfSame,
+        }));
+        return;
+      }
+
+      // 浏览器访问降级方案：通过后端外部窗口对齐分屏
       try {
         const res = await apiJson("/api/open-ai-dock", {
           method: "POST",
@@ -2503,7 +2516,7 @@
       if (alsoOpenDock) await launchAiDock(state.aiProvider);
     }
 
-    $("btnOpenAiDock").addEventListener("click", () => launchAiDock(state.aiProvider));
+    $("btnOpenAiDock").addEventListener("click", () => launchAiDock(state.aiProvider, true));
     $("btnAiMenu").addEventListener("click", (e) => {
       e.stopPropagation();
       $("dayMenu").classList.remove("open");
@@ -2512,11 +2525,16 @@
     $("aiMenu").querySelectorAll("[data-ai]").forEach((el) => {
       el.addEventListener("click", () => {
         $("aiMenu").classList.remove("open");
-        launchAiDock(el.dataset.ai);
+        launchAiDock(el.dataset.ai, false);
       });
     });
     $("btnRestoreLayout").addEventListener("click", async () => {
       $("aiMenu").classList.remove("open");
+      if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
+        window.chrome.webview.postMessage(JSON.stringify({ type: "close_ai" }));
+        toast("已收起右侧分屏（对话进度已保留）");
+        return;
+      }
       try {
         await apiJson("/api/restore-layout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
         toast("已恢复单屏最大化");

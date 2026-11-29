@@ -1,3 +1,7 @@
 @echo off
 cd /d "%~dp0"
-start "" pythonw "%~dp0launcher.pyw"
+if exist "%~dp0desktop\LocalCodeDesktop\bin\Release\net9.0-windows\LocalCode.exe" (
+    start "" "%~dp0desktop\LocalCodeDesktop\bin\Release\net9.0-windows\LocalCode.exe"
+) else (
+    start "" pythonw "%~dp0launcher.pyw"
+)

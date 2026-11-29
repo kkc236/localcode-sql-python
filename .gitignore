@@ -11,6 +11,10 @@ __pycache__/
 .venv/
 venv/
 
+# .NET build outputs
+desktop/*/bin/
+desktop/*/obj/
+
 # OS / Editor
 .DS_Store
 Thumbs.db
