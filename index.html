@@ -298,6 +298,7 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 140ms var(--ease);
     }
     .nav-seg:hover { color: var(--ink); }
@@ -699,11 +700,15 @@
       min-height: 0;
     }
     @media (max-width: 960px) {
-      .topbar { padding: 0 10px; gap: 6px; grid-template-columns: auto 1fr auto; }
+      .topbar { padding: 0 10px; gap: 6px; grid-template-columns: auto auto 1fr; }
       .wordmark > span:last-child, .slash, .prog-readout { display: none; }
-      .day-trigger { max-width: 130px; padding: 0 6px; font-size: 12px; }
-      .nav-seg { padding: 0 9px; font-size: 12px; }
+      .day-trigger { max-width: 118px; padding: 0 6px; font-size: 12px; }
+      .nav-seg { padding: 0 8px; font-size: 12px; gap: 4px; }
+      .nav-seg svg.ic { display: none; }
       .problem-scroll { padding: 16px 18px 28px; }
+      .sub-bar { padding: 0 10px; gap: 6px; }
+      #edLangLabel { display: none; }
+      .ed-foot-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     }
     @media (max-width: 640px) {
       .studio-split { flex-direction: column; overflow-y: auto; }
@@ -923,6 +928,7 @@
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     .mode-btn.active { background: var(--bg-surface); color: var(--ink); box-shadow: var(--shadow-soft); }
 
@@ -1390,10 +1396,10 @@
           </div>
 
           <div class="editor-foot">
-            <span style="font-size:11.5px; color:var(--ink-3);">
+            <span class="ed-foot-hint" style="font-size:11.5px; color:var(--ink-3);">
               <kbd>Ctrl</kbd>+<kbd>Enter</kbd> 提交判题 · 点击左侧表列名可插入
             </span>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-shrink:0;">
               <button class="btn" id="btnRun">试运行</button>
               <button class="btn btn-primary" id="btnSubmit">提交判题</button>
             </div>
