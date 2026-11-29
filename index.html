@@ -1314,6 +1314,7 @@
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <span style="font-size:12px; color:var(--ink-2);">点击下方词块拼装 SQL，点击已放词块可移除</span>
               <div style="display:flex; gap:6px;">
+                <button class="btn btn-ghost" id="btnBlkShuffle" style="height:24px; font-size:11.5px;">重新打乱</button>
                 <button class="btn btn-ghost" id="btnBlkNl" style="height:24px; font-size:11.5px;">换行</button>
                 <button class="btn btn-ghost" id="btnBlkUndo" style="height:24px; font-size:11.5px;">撤销</button>
                 <button class="btn btn-ghost" id="btnBlkClr" style="height:24px; font-size:11.5px;">清空</button>
@@ -1756,31 +1757,162 @@
       }
     }
 
-    // ================= Calm SQL Block Assist =================
-    function buildSqlBlocks(sql) {
-      let s = (sql || "").replace(/--[^\n]*/g, "").replace(/;/g, "").trim();
-      const multi = ["ORDER BY","GROUP BY","LEFT JOIN","INNER JOIN","PARTITION BY","IS NOT NULL","IS NULL","UNION ALL","ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW"];
-      const map = [];
-      multi.forEach((mw, i) => {
-        s = s.replace(new RegExp(mw.replace(/\s+/g, "\\s+"), "gi"), () => {
-          const k = `__M${i}_${map.length}__`;
-          map.push([k, mw]);
-          return ` ${k} `;
-        });
-      });
-      const raw = s.match(/'[^']*'|>=|<=|<>|!=|\|\||[(),*=><+-]|[A-Za-z0-9_.\u4e00-\u9fa5]+/g) || [];
-      const items = raw.map((tok, idx) => {
-        const hit = map.find(([k]) => k === tok);
-        const text = hit ? hit[1] : tok;
-        const u = text.toUpperCase();
-        const kind = (hit || SQL_KW.has(u) || SQL_FN.has(u)) ? "kw" : (text[0] === "'" || /^\d/.test(text)) ? "val" : "id";
-        return { id: "k" + idx, text, kind };
-      });
-      for (let i = items.length - 1; i > 0; i--) {
-        const j = (i * 7 + 3) % (i + 1);
-        [items[i], items[j]] = [items[j], items[i]];
+    // ================= Calm SQL Block Assist (Parenthesized Chunks + True CSPRNG Shuffle) =================
+    function cryptoRandInt(maxExclusive) {
+      if (maxExclusive <= 1) return 0;
+      if (window.crypto && window.crypto.getRandomValues) {
+        const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+        const buf = new Uint32Array(1);
+        let r;
+        do {
+          window.crypto.getRandomValues(buf);
+          r = buf[0];
+        } while (r >= limit);
+        return r % maxExclusive;
       }
-      return items;
+      return Math.floor(Math.random() * maxExclusive);
+    }
+
+    function trueShuffle(arr) {
+      const a = arr.slice();
+      if (a.length <= 1) return a;
+      const orig = a.map((x) => x.id).join(",");
+      for (let attempt = 0; attempt < 6; attempt++) {
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = cryptoRandInt(i + 1);
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        if (a.map((x) => x.id).join(",") !== orig) break;
+      }
+      return a;
+    }
+
+    function findMatchingParen(str, openIdx) {
+      let depth = 0;
+      let inQuote = false;
+      for (let i = openIdx; i < str.length; i++) {
+        const ch = str[i];
+        if (ch === "'") {
+          if (inQuote && str[i + 1] === "'") { i++; continue; }
+          inQuote = !inQuote;
+        } else if (!inQuote) {
+          if (ch === "(") depth++;
+          else if (ch === ")") {
+            depth--;
+            if (depth === 0) return i;
+          }
+        }
+      }
+      return -1;
+    }
+
+    function compactChunk(text) {
+      return text
+        .replace(/\s+/g, " ")
+        .replace(/\(\s+/g, "(")
+        .replace(/\s+\)/g, ")")
+        .replace(/\s+,/g, ",")
+        .trim();
+    }
+
+    function buildSqlBlocks(sql) {
+      const clean = (sql || "").replace(/--[^\n]*/g, "").replace(/;/g, "").trim();
+      const multi = [
+        "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW",
+        "ROWS BETWEEN 1 PRECEDING AND CURRENT ROW",
+        "ORDER BY", "GROUP BY", "LEFT JOIN", "INNER JOIN",
+        "PARTITION BY", "IS NOT NULL", "IS NULL", "UNION ALL"
+      ];
+      const tokens = [];
+      let i = 0;
+      const n = clean.length;
+
+      while (i < n) {
+        if (/\s/.test(clean[i])) { i++; continue; }
+
+        // 1. Multi-word SQL clauses
+        let matchedMulti = null;
+        for (const mw of multi) {
+          const re = new RegExp("^" + mw.replace(/\s+/g, "\\s+") + "(?![A-Za-z0-9_])", "i");
+          const m = clean.slice(i).match(re);
+          if (m) {
+            matchedMulti = { text: mw, len: m[0].length, kind: "kw" };
+            break;
+          }
+        }
+        if (matchedMulti) {
+          tokens.push({ text: matchedMulti.text, kind: matchedMulti.kind });
+          i += matchedMulti.len;
+          continue;
+        }
+
+        // 2. Compact parenthesized list/expression: e.g. ('上海', '北京')
+        if (clean[i] === "(") {
+          const closeIdx = findMatchingParen(clean, i);
+          if (closeIdx > i) {
+            const chunk = compactChunk(clean.slice(i, closeIdx + 1));
+            const isComplex = /\b(SELECT|PARTITION\s+BY|UNION|OVER|CASE)\b/i.test(chunk) || chunk.length > 42;
+            if (!isComplex) {
+              tokens.push({ text: chunk, kind: "val" });
+              i = closeIdx + 1;
+              continue;
+            }
+          }
+          tokens.push({ text: "(", kind: "id" });
+          i++;
+          continue;
+        }
+
+        // 3. String literal
+        if (clean[i] === "'") {
+          const m = clean.slice(i).match(/^'(?:''|[^'])*'/);
+          if (m) {
+            tokens.push({ text: m[0], kind: "val" });
+            i += m[0].length;
+            continue;
+          }
+        }
+
+        // 4. Function call with compact parentheses: e.g. COUNT(*), SUM(amount), COALESCE(SUM(o.amount), 0), ROW_NUMBER()
+        const fnMatch = clean.slice(i).match(/^([A-Za-z_][A-Za-z0-9_]*)\s*\(/);
+        if (fnMatch && SQL_FN.has(fnMatch[1].toUpperCase())) {
+          const openPos = i + fnMatch[0].length - 1;
+          const closePos = findMatchingParen(clean, openPos);
+          if (closePos > openPos) {
+            const chunk = compactChunk(clean.slice(i, closePos + 1)).replace(/\s+\(/, "(");
+            const isComplex = /\b(SELECT|PARTITION\s+BY|UNION|OVER|CASE)\b/i.test(chunk) || chunk.length > 42;
+            if (!isComplex) {
+              tokens.push({ text: chunk, kind: "kw" });
+              i = closePos + 1;
+              continue;
+            }
+          }
+        }
+
+        // 5. Operators & single punctuation
+        const opMatch = clean.slice(i).match(/^(>=|<=|<>|!=|\|\||[),*=><+\/-])/);
+        if (opMatch) {
+          tokens.push({ text: opMatch[0], kind: "id" });
+          i += opMatch[0].length;
+          continue;
+        }
+
+        // 6. Identifiers, numbers, keywords
+        const wordMatch = clean.slice(i).match(/^[A-Za-z0-9_.\u4e00-\u9fa5]+/);
+        if (wordMatch) {
+          const text = wordMatch[0];
+          const u = text.toUpperCase();
+          const kind = (SQL_KW.has(u) || SQL_FN.has(u)) ? "kw" : (/^\d/.test(text) ? "val" : "id");
+          tokens.push({ text, kind });
+          i += text.length;
+          continue;
+        }
+
+        i++;
+      }
+
+      const items = tokens.map((t, idx) => ({ id: "k" + idx, text: t.text, kind: t.kind }));
+      return trueShuffle(items);
     }
 
     function syncBlocks() {
@@ -1788,7 +1920,11 @@
       state.blkPlaced.forEach((it, i) => {
         if (it.nl) { out += "\n"; return; }
         const prev = i > 0 ? state.blkPlaced[i - 1] : null;
-        const tight = it.text === "," || it.text === ")" || (prev && (prev.nl || prev.text === "("));
+        const tight =
+          it.text === "," ||
+          it.text === ")" ||
+          (it.text === "(" && prev && !prev.nl && SQL_FN.has(prev.text.toUpperCase())) ||
+          (prev && (prev.nl || prev.text === "("));
         if (out && !out.endsWith("\n") && !tight) out += " ";
         out += it.text;
       });
@@ -2216,13 +2352,19 @@
       $("edTa").value = p.starter_code || "";
       syncEd();
       state.blkPlaced = [];
+      if (p.type === "sql") state.blkPool = buildSqlBlocks(p.solution);
       if (state.edMode === "blocks") renderBlocks();
       scheduleSave();
-      toast("已重置代码");
+      toast("已重置代码并重新打乱词块");
     });
     $("btnFontSm").addEventListener("click", () => { state.fontSize = Math.max(12, state.fontSize - 1); applyFont(); });
     $("btnFontLg").addEventListener("click", () => { state.fontSize = Math.min(20, state.fontSize + 1); applyFont(); });
     document.querySelectorAll("[data-edmode]").forEach((b) => b.addEventListener("click", () => setEdMode(b.dataset.edmode)));
+    $("btnBlkShuffle").addEventListener("click", () => {
+      state.blkPool = trueShuffle(state.blkPool);
+      renderBlocks();
+      toast("已重新随机洗牌");
+    });
     $("btnBlkNl").addEventListener("click", () => { state.blkPlaced.push({ nl: true }); renderBlocks(); syncBlocks(); });
     $("btnBlkUndo").addEventListener("click", () => { state.blkPlaced.pop(); renderBlocks(); syncBlocks(); });
     $("btnBlkClr").addEventListener("click", () => { state.blkPlaced = []; renderBlocks(); syncBlocks(); });
