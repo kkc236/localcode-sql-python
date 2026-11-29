@@ -14,6 +14,7 @@ venv/
 # .NET build outputs
 desktop/*/bin/
 desktop/*/obj/
+desktop/*/dist/
 
 # OS / Editor
 .DS_Store

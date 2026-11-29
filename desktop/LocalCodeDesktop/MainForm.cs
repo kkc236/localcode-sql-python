@@ -25,12 +25,22 @@ public sealed class MainForm : Form
     private readonly Label _loadingLabel;
 
     private readonly string _appRoot;
+    private readonly string _aiStateFile;
     private Process? _serverProc;
     private int _serverPort;
     private bool _aiInitialized;
     private bool _aiInitializing;
     private string _pendingAiUrl = "https://chatgpt.com";
+    private string _lastSavedAiUrl = "https://chatgpt.com";
     private int _savedRightWidth = 520;
+    private bool _restoreOpenOnStart;
+
+    private sealed class AiBrowserState
+    {
+        public string? LastUrl { get; set; }
+        public int RightWidth { get; set; } = 520;
+        public bool WasOpen { get; set; }
+    }
 
     private static readonly Dictionary<string, string> ProviderUrls = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -44,6 +54,11 @@ public sealed class MainForm : Form
     public MainForm()
     {
         _appRoot = ResolveAppRoot();
+        _aiStateFile = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "LocalCode", "ai_browser_state.json"
+        );
+        LoadAiState();
 
         Text = "LocalCode · SQL & Python 沉浸式学习舱";
         Width = 1480;
@@ -156,9 +171,9 @@ public sealed class MainForm : Form
         var btnCloseAi = MakeFlatBtn("✕", "收起右侧浏览器（保留当前对话）", 28);
         btnCloseAi.Click += (_, _) => CollapseAiPane();
 
-        btnBack.Click += (_, _) => { if (_aiView.CoreWebView2 is { CanGoBack: true } wv) wv.GoBack(); };
-        btnFwd.Click += (_, _) => { if (_aiView.CoreWebView2 is { CanGoForward: true } wv) wv.GoForward(); };
-        btnReload.Click += (_, _) => { _aiView.CoreWebView2?.Reload(); };
+        btnBack.Click += (_, _) => { if (_aiView?.CoreWebView2 is { CanGoBack: true } wv) wv.GoBack(); };
+        btnFwd.Click += (_, _) => { if (_aiView?.CoreWebView2 is { CanGoForward: true } wv) wv.GoForward(); };
+        btnReload.Click += (_, _) => { _aiView?.CoreWebView2?.Reload(); };
 
         navLayout.Controls.Add(btnBack, 0, 0);
         navLayout.Controls.Add(btnFwd, 1, 0);
@@ -174,6 +189,15 @@ public sealed class MainForm : Form
 
         Controls.Add(_split);
 
+        _split.SplitterMoved += (_, _) =>
+        {
+            if (!_split.Panel2Collapsed && _split.Width > 500)
+            {
+                _savedRightWidth = Math.Max(360, _split.Width - _split.SplitterDistance);
+                SaveAiState();
+            }
+        };
+
         Load += async (_, _) =>
         {
             try
@@ -184,7 +208,11 @@ public sealed class MainForm : Form
             catch { }
             await InitializeAllAsync();
         };
-        FormClosing += (_, _) => StopOwnedServer();
+        FormClosing += (_, _) =>
+        {
+            SaveAiState();
+            StopOwnedServer();
+        };
     }
 
     private static Button MakeFlatBtn(string text, string tooltip, int width)
@@ -358,6 +386,11 @@ public sealed class MainForm : Form
             _appView.CoreWebView2.Navigate($"http://127.0.0.1:{_serverPort}");
             _appView.Visible = true;
             _loadingLabel.Visible = false;
+
+            if (_restoreOpenOnStart)
+            {
+                _ = OpenAiPaneAsync(_lastSavedAiUrl, false);
+            }
         }
         catch (Exception ex)
         {
@@ -412,12 +445,64 @@ public sealed class MainForm : Form
         }
     }
 
+    private void LoadAiState()
+    {
+        try
+        {
+            if (!File.Exists(_aiStateFile)) return;
+            var json = File.ReadAllText(_aiStateFile, Encoding.UTF8);
+            var st = JsonSerializer.Deserialize<AiBrowserState>(json);
+            if (st == null) return;
+            if (!string.IsNullOrWhiteSpace(st.LastUrl) && IsPersistableAiUrl(st.LastUrl))
+                _lastSavedAiUrl = st.LastUrl!;
+            if (st.RightWidth >= 340 && st.RightWidth <= 1200)
+                _savedRightWidth = st.RightWidth;
+            _restoreOpenOnStart = st.WasOpen;
+        }
+        catch { }
+    }
+
+    private void SaveAiState()
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(_aiStateFile);
+            if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+            int curRightWidth = !_split.Panel2Collapsed && _split.Width > 500
+                ? Math.Max(340, _split.Width - _split.SplitterDistance)
+                : _savedRightWidth;
+            var st = new AiBrowserState
+            {
+                LastUrl = _lastSavedAiUrl,
+                RightWidth = curRightWidth,
+                WasOpen = !_split.Panel2Collapsed,
+            };
+            File.WriteAllText(_aiStateFile, JsonSerializer.Serialize(st), Encoding.UTF8);
+        }
+        catch { }
+    }
+
+    private static bool IsPersistableAiUrl(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return false;
+        if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps) return false;
+        var host = uri.Host.ToLowerInvariant();
+        if (host.Contains("accounts.google.") || host.Contains("auth.openai.") ||
+            host.Contains("auth0.") || host.Contains("login.microsoftonline.") ||
+            host.Contains("appleid.apple.") || host.Contains("challenges.cloudflare."))
+        {
+            return false;
+        }
+        return true;
+    }
+
     private void CollapseAiPane()
     {
         if (!_split.Panel2Collapsed)
         {
             _savedRightWidth = Math.Max(360, _split.Width - _split.SplitterDistance);
             _split.Panel2Collapsed = true;
+            SaveAiState();
         }
     }
 
@@ -430,19 +515,31 @@ public sealed class MainForm : Form
         }
 
         if (!_split.Panel2Collapsed && toggleIfSameOpen && _aiInitialized &&
-            _urlBox.Text.Contains(new Uri(url).Host, StringComparison.OrdinalIgnoreCase))
+            Uri.TryCreate(url, UriKind.Absolute, out var toggleUri) &&
+            _urlBox.Text.Contains(toggleUri.Host, StringComparison.OrdinalIgnoreCase))
         {
             CollapseAiPane();
             return;
+        }
+
+        // 如果首次打开且目标站点与上次停留的是同一网站（如上次在某个 ChatGPT 对话页），直接恢复该对话页
+        if (!_aiInitialized &&
+            Uri.TryCreate(url, UriKind.Absolute, out var reqUri) &&
+            Uri.TryCreate(_lastSavedAiUrl, UriKind.Absolute, out var savedUri) &&
+            string.Equals(reqUri.Host, savedUri.Host, StringComparison.OrdinalIgnoreCase))
+        {
+            url = _lastSavedAiUrl;
         }
 
         _pendingAiUrl = url;
         if (_split.Panel2Collapsed)
         {
             _split.Panel2Collapsed = false;
-            int targetRight = Math.Min(_savedRightWidth, Math.Max(380, (int)(_split.Width * 0.37)));
+            int maxRight = Math.Max(420, (int)(_split.Width * 0.65));
+            int targetRight = Math.Clamp(_savedRightWidth, 340, maxRight);
             int dist = Math.Max(_split.Panel1MinSize, _split.Width - targetRight);
             try { _split.SplitterDistance = dist; } catch { }
+            SaveAiState();
         }
 
         if (!_aiInitialized && !_aiInitializing)
@@ -450,19 +547,47 @@ public sealed class MainForm : Form
             _aiInitializing = true;
             try
             {
-                // Right AI WebView2: 持久化登录目录 + 使用系统正常代理（顺畅登录 ChatGPT / Gemini / Claude）
+                // Right AI WebView2: 固定持久化用户数据目录，完整保留 ChatGPT 等网站 Cookies / 登录态 / 本地存储
                 var aiProfile = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "LocalCode", "AiBrowserProfile"
                 );
                 Directory.CreateDirectory(aiProfile);
-                var aiEnv = await CoreWebView2Environment.CreateAsync(null, aiProfile);
+                var aiEnvOpts = new CoreWebView2EnvironmentOptions
+                {
+                    AllowSingleSignOnUsingOSPrimaryAccount = true,
+                };
+                CoreWebView2Environment aiEnv;
+                try
+                {
+                    aiEnv = await CoreWebView2Environment.CreateAsync(null, aiProfile, aiEnvOpts);
+                }
+                catch
+                {
+                    aiEnv = await CoreWebView2Environment.CreateAsync(null, aiProfile);
+                }
                 await _aiView.EnsureCoreWebView2Async(aiEnv);
 
                 _aiView.CoreWebView2.Settings.IsStatusBarEnabled = false;
+                _aiView.CoreWebView2.Settings.IsPasswordAutosaveEnabled = true;
+                _aiView.CoreWebView2.Settings.IsGeneralAutofillEnabled = true;
+                try
+                {
+                    // Basic 级别避免过严追踪拦截误清第三方 OAuth / SSO 登录 Cookie
+                    _aiView.CoreWebView2.Profile.PreferredTrackingPreventionLevel = CoreWebView2TrackingPreventionLevel.Basic;
+                }
+                catch { }
+
                 _aiView.CoreWebView2.SourceChanged += (_, _) =>
                 {
-                    if (_aiView.Source != null) _urlBox.Text = _aiView.Source.ToString();
+                    if (_aiView.Source == null) return;
+                    var cur = _aiView.Source.ToString();
+                    _urlBox.Text = cur;
+                    if (IsPersistableAiUrl(cur))
+                    {
+                        _lastSavedAiUrl = cur;
+                        SaveAiState();
+                    }
                 };
                 _aiInitialized = true;
                 _aiView.CoreWebView2.Navigate(_pendingAiUrl);
