@@ -922,6 +922,7 @@
       height: 24px;
       padding: 0 9px;
       border: none;
+      outline: none;
       border-radius: 4px;
       background: transparent;
       color: var(--ink-2);
@@ -930,6 +931,7 @@
       cursor: pointer;
       white-space: nowrap;
     }
+    .mode-btn:focus-visible, .ws-tab:focus-visible { box-shadow: 0 0 0 2px var(--border-strong); }
     .mode-btn.active { background: var(--bg-surface); color: var(--ink); box-shadow: var(--shadow-soft); }
 
     .editor-shell {
@@ -1338,6 +1340,7 @@
       height: 28px;
       padding: 0 12px;
       border: none;
+      outline: none;
       border-radius: 5px;
       background: transparent;
       color: var(--ink-2);
@@ -1726,10 +1729,10 @@
             <button class="btn btn-ghost" id="btnOpenGuideFile" style="height:30px; font-size:12px;" title="打开全局 GPT 出题规范文档">总规范手册</button>
           </div>
 
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--ink-2);">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--ink-2); line-height:1.5;">
             <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
               <input type="checkbox" id="chkIncludeContract" checked />
-              附带「我的得分/代码画像 + 给 GPT 的严格 JSON 出题规范」（推荐，直接复制喂给 GPT）
+              <span>附带「我的成绩/代码画像 + 给 GPT 的严格 JSON 出题规范」（推荐）</span>
             </label>
             <span id="wsSpecPath" style="font-family:var(--font-mono); font-size:11px; color:var(--ink-3);"></span>
           </div>
@@ -3372,6 +3375,15 @@
     async function loadAll(preserve = false) {
       try {
         const d = await apiJson("/api/problems");
+        if (!preserve) {
+          apiJson("/api/health").then((h) => {
+            if (h && h.version && h.version < "3.2") {
+              if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
+                window.chrome.webview.postMessage(JSON.stringify({ type: "restart_backend" }));
+              }
+            }
+          }).catch(() => {});
+        }
         state.days = d.days || [];
         state.problems = d.problems || [];
         state.solved = new Set(d.solved || []);
@@ -3982,6 +3994,83 @@
         : "";
     }
 
+    function buildClientSpecFallback(scope, targetVal, lastErr = "") {
+      const targetDay = scope === "day" ? Number(targetVal || state.currentDay || 1) : (state.problems.find((x) => x.id === targetVal)?.day || state.currentDay || 1);
+      const dayObj = state.days.find((d) => d.day === targetDay) || { day: targetDay, title: `Day ${targetDay}`, subtitle: "", summary: "" };
+      let rawMd = "";
+      let perfMd = "";
+      let prefType = "sql";
+
+      if (scope === "day") {
+        const list = dayProblems(targetDay);
+        rawMd = [
+          `# Day ${String(targetDay).padStart(2, "0")} 课程专属阐述 · ${dayObj.title}`,
+          "",
+          "## 1. 本课核心主题",
+          `- **副标题**：${dayObj.subtitle || ""}`,
+          `- **课程目标**：${dayObj.summary || ""}`,
+          "",
+          `## 2. 本课现有练习题（共 ${list.length} 题）`,
+          ...list.map((p, i) => `${i + 1}. \`${p.id}\` · ${p.title}（${p.type.toUpperCase()} / ${p.difficulty || "进阶"}）— ${p.hint || ""}`),
+        ].join("\n");
+        perfMd = [
+          `## 我当前在 Day ${String(targetDay).padStart(2, "0")} 的掌握情况`,
+          ...list.map((p) => {
+            const st = state.stats[p.id];
+            const ok = state.solved.has(p.id) ? "已通过" : "未通过";
+            const sc = st && st.best_score !== undefined && st.best_score !== null ? `（最高 ${st.best_score} 分 / ${st.best_grade} 级）` : "";
+            return `- \`${p.id}\` ${p.title}：${ok}${sc}`;
+          }),
+        ].join("\n");
+      } else {
+        const p = state.problems.find((x) => x.id === targetVal) || curProblem() || state.problems[0];
+        prefType = p ? p.type : "sql";
+        const tblLines = (p && p.tables && p.tables.length)
+          ? p.tables.map((t) => `- \`${t.name}\`(${t.columns.join(", ")})`).join("\n")
+          : "（无数据表）";
+        rawMd = [
+          `# 题目专属阐述 · ${p.title}`,
+          "",
+          `- **题目 ID**：\`${p.id}\` | **所属课程**：Day ${String(p.day || 1).padStart(2, "0")} | **题型**：${p.type.toUpperCase()} | **难度**：${p.difficulty || "进阶"}`,
+          "",
+          "## 题目描述",
+          p.description || "",
+          "",
+          "## 核心思路",
+          p.hint || "",
+          p.type === "sql" ? `\n## 数据表结构\n${tblLines}` : "",
+          "",
+          "## 标准参考实现",
+          "```" + (p.type === "sql" ? "sql" : "python"),
+          (p.solution || "").trim(),
+          "```",
+        ].join("\n");
+        const draft = (state.drafts[p.id] || "").trim();
+        perfMd = [
+          "## 我当前在本题的作答画像",
+          `- 状态：${state.solved.has(p.id) ? "已通过" : "未通过"}`,
+          draft ? `\n### 我当前写的代码\n\`\`\`${p.type === "sql" ? "sql" : "python"}\n${draft}\n\`\`\`` : "",
+          lastErr ? `\n### 最近报错\n${lastErr}` : "",
+        ].filter(Boolean).join("\n");
+      }
+
+      const contract = [
+        "---",
+        "## 给 GPT 的严格出题指令与 LocalCode 一键导入规范",
+        `请根据上面的内容与我的作答情况，为我出 **1～2 道针对性巩固题**，并只输出 **一个**标准 \`\`\`json ... \`\`\` 代码块（支持单题对象或题目数组）。`,
+        `- 必填字段：\`id\`（如 \`drill-d${String(targetDay).padStart(2, "0")}-${prefType}-1\`）、\`day\`（${targetDay}）、\`type\`（"sql" 或 "python"）、\`difficulty\`（"入门"/"进阶"/"面试高频"）、\`title\`、\`description\`、\`starter_code\`、\`hint\`、\`solution\`、\`spec_md\`。`,
+        `- SQL 题必须 100% 兼容 **SQLite 3.49**（禁用 DATE_SUB/DATEDIFF/ILIKE/QUALIFY/FULL OUTER JOIN），可复用 \`dataset\`（ecommerce_core/logins/live_room）或自建 \`tables: [{"name","label","columns","rows"}]\`。`,
+        `- Python 题必须包含 \`entry_func\` 与至少 5 组边界完备的 \`test_cases: [{"args":[...],"expected":...}]\`，确保 \`solution\` 100% 通过。`,
+      ].join("\n");
+
+      return {
+        scope,
+        file_path: scope === "day" ? `problem_specs/day${String(targetDay).padStart(2, "0")}.md` : `problem_specs/${targetVal}.md`,
+        raw_md: rawMd,
+        gpt_bundle: `${rawMd}\n\n${perfMd}\n\n${contract}\n`,
+      };
+    }
+
     async function loadWorkshopSpec() {
       const scope = state.wsScope;
       const val = $("wsTargetSelect").value;
@@ -4005,7 +4094,9 @@
         state.wsSpecData = res;
         refreshWorkshopPreviewText();
       } catch (e) {
-        $("wsMdPreview").value = "加载专属 MD 失败：" + e.message;
+        // 即使后端还是旧版进程，也用本地完整数据兜底生成专属 MD，绝不报错空白
+        state.wsSpecData = buildClientSpecFallback(scope, val, lastErr);
+        refreshWorkshopPreviewText();
       }
     }
 

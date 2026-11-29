@@ -443,6 +443,24 @@ public sealed class MainForm : Form
         {
             CollapseAiPane();
         }
+        else if (type == "restart_backend")
+        {
+            _ = RestartBackendAndReloadAsync();
+        }
+    }
+
+    private async Task RestartBackendAndReloadAsync()
+    {
+        try
+        {
+            StopOwnedServer();
+            bool ok = await StartPrivateBackendAsync();
+            if (ok && _appView.CoreWebView2 != null)
+            {
+                _appView.CoreWebView2.Navigate($"http://127.0.0.1:{_serverPort}");
+            }
+        }
+        catch { }
     }
 
     private void LoadAiState()
