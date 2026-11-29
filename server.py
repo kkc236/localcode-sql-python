@@ -1074,7 +1074,7 @@ class TrainerHandler(BaseHTTPRequestHandler):
             self._send_json({
                 "ok": True,
                 "app": "localcode",
-                "version": "3.2",
+                "version": "3.2.1",
                 "pid": os.getpid(),
                 "port": self.server.server_port,
                 "python": sys.version.split()[0],
@@ -1334,11 +1334,20 @@ class TrainerHandler(BaseHTTPRequestHandler):
             existing = {p["id"] for p in bank.get("problems", [])}
             imported_ids = []
             for new_p in validated:
-                if new_p["id"] in existing:
-                    bank["problems"] = [new_p if p["id"] == new_p["id"] else p for p in bank["problems"]]
-                else:
-                    bank.setdefault("problems", []).append(new_p)
-                    existing.add(new_p["id"])
+                # 永远以“追加新题”方式导入，绝不覆盖任何内置原题或已有巩固题
+                base_id = new_p["id"]
+                cand_id = base_id
+                if cand_id in existing:
+                    if not cand_id.startswith("drill-"):
+                        cand_id = f"drill-{base_id}"
+                    stem = re.sub(r"-\d+$", "", cand_id)
+                    seq = 2
+                    while cand_id in existing:
+                        cand_id = f"{stem}-{seq}"
+                        seq += 1
+                    new_p["id"] = cand_id
+                bank.setdefault("problems", []).append(new_p)
+                existing.add(new_p["id"])
                 imported_ids.append(new_p["id"])
 
             save_bank(bank)
