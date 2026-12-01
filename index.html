@@ -3806,15 +3806,26 @@
       return data;
     }
 
+    function postDesktopMessage(payload) {
+      const json = JSON.stringify(payload);
+      if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
+        window.chrome.webview.postMessage(json);
+        return true;
+      }
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.localcode && typeof window.webkit.messageHandlers.localcode.postMessage === "function") {
+        window.webkit.messageHandlers.localcode.postMessage(json);
+        return true;
+      }
+      return false;
+    }
+
     async function loadAll(preserve = false) {
       try {
         const d = await apiJson("/api/problems");
         if (!preserve) {
           apiJson("/api/health").then((h) => {
             if (h && h.version && h.version < "3.2.2") {
-              if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
-                window.chrome.webview.postMessage(JSON.stringify({ type: "restart_backend" }));
-              }
+              postDesktopMessage({ type: "restart_backend" });
             }
           }).catch(() => {});
         }
@@ -4093,14 +4104,8 @@
       localStorage.setItem("lc3_ai_provider", provider);
       updateAiDockLabel();
 
-      // 如果运行在原生单窗口桌面软件 LocalCode.exe 内，直接展开同窗口内置 Edge 浏览器分屏！
-      if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
-        window.chrome.webview.postMessage(JSON.stringify({
-          type: "open_ai",
-          provider,
-          url,
-          toggle: toggleIfSame,
-        }));
+      // 如果运行在原生单窗口桌面软件（Windows LocalCode.exe 或 macOS LocalCode.app）内，直接展开同窗口内置浏览器分屏！
+      if (postDesktopMessage({ type: "open_ai", provider, url, toggle: toggleIfSame })) {
         return;
       }
 
@@ -4183,8 +4188,7 @@
     });
     $("btnRestoreLayout").addEventListener("click", async () => {
       $("aiMenu").classList.remove("open");
-      if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
-        window.chrome.webview.postMessage(JSON.stringify({ type: "close_ai" }));
+      if (postDesktopMessage({ type: "close_ai" })) {
         toast("已收起右侧分屏（对话进度已保留）");
         return;
       }

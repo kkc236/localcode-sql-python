@@ -12,6 +12,7 @@ import math
 import os
 from pathlib import Path
 import re
+import shutil
 import socket
 import sqlite3
 import subprocess
@@ -27,17 +28,58 @@ if str(BASE_DIR) not in sys.path:
 
 from ai_dock import AI_PROVIDERS, open_ai_split_dock, restore_single_screen
 
-PROBLEMS_FILE = BASE_DIR / "problems.json"
-PROGRESS_FILE = BASE_DIR / "progress.json"
+DATA_DIR = (
+    Path(os.environ["LOCALCODE_DATA_DIR"]).expanduser().resolve()
+    if os.environ.get("LOCALCODE_DATA_DIR")
+    else BASE_DIR
+)
+BUNDLE_PROBLEMS_FILE = BASE_DIR / "problems.json"
+BUNDLE_SPECS_DIR = BASE_DIR / "problem_specs"
+PROBLEMS_FILE = DATA_DIR / "problems.json"
+PROGRESS_FILE = DATA_DIR / "progress.json"
 INDEX_FILE = BASE_DIR / "index.html"
 SLIDES_CACHE_DIR = BASE_DIR / "slides_cache"
-PROBLEM_SPECS_DIR = BASE_DIR / "problem_specs"
+PROBLEM_SPECS_DIR = DATA_DIR / "problem_specs"
 DOCS_DIR = BASE_DIR / "docs"
 PPT_SOURCE_DIR = (
     BASE_DIR / "slides"
     if (BASE_DIR / "slides").exists()
     else BASE_DIR.parent / "sql-python-tutorial" / "slides"
 )
+
+
+def init_data_dir() -> None:
+    """当应用运行于只读目录（如 macOS /Applications/LocalCode.app）时，将可写题库与进度隔离到 DATA_DIR，并保留用户巩固题。"""
+    if DATA_DIR == BASE_DIR:
+        return
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    PROBLEM_SPECS_DIR.mkdir(parents=True, exist_ok=True)
+
+    if not PROBLEMS_FILE.exists():
+        shutil.copy2(BUNDLE_PROBLEMS_FILE, PROBLEMS_FILE)
+    else:
+        # 升级应用时同步最新内置题库与课程元数据，同时完整保留用户的 custom 巩固题
+        try:
+            bundled = json.loads(BUNDLE_PROBLEMS_FILE.read_text(encoding="utf-8"))
+            existing = json.loads(PROBLEMS_FILE.read_text(encoding="utf-8"))
+            custom_probs = [p for p in existing.get("problems", []) if p.get("custom")]
+            merged = dict(bundled)
+            merged["problems"] = list(bundled.get("problems", [])) + custom_probs
+            PROBLEMS_FILE.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
+        except Exception:
+            pass
+
+    if BUNDLE_SPECS_DIR.exists():
+        for src in BUNDLE_SPECS_DIR.glob("*.md"):
+            dst = PROBLEM_SPECS_DIR / src.name
+            if not dst.exists():
+                try:
+                    shutil.copy2(src, dst)
+                except OSError:
+                    pass
+
+
+init_data_dir()
 
 DATA_LOCK = threading.Lock()
 

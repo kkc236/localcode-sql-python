@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import ctypes
-from ctypes import wintypes
 import os
+if os.name == "nt":
+    from ctypes import wintypes
+else:
+    wintypes = None  # type: ignore
 from pathlib import Path
 import shutil
 import subprocess

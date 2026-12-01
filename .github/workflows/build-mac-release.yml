@@ -1,0 +1,49 @@
+name: Build macOS DMG Releases
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (e.g. 3.3.0)"
+        required: true
+        default: "3.3.0"
+      release_tag:
+        description: "Existing GitHub Release tag to upload DMGs to (e.g. v3.3.0, leave empty to skip upload)"
+        required: false
+        default: "v3.3.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Apple Silicon (arm64) DMG + Run native E2E tests
+        run: |
+          chmod +x installer/build_mac_dmg.sh
+          ./installer/build_mac_dmg.sh "${{ inputs.version }}" arm64
+
+      - name: Build Intel (x64) DMG
+        run: |
+          ./installer/build_mac_dmg.sh "${{ inputs.version }}" x64
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: localcode-macos-dmgs-v${{ inputs.version }}
+          path: release/*.dmg
+
+      - name: Attach macOS DMGs to GitHub Release
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="${{ inputs.version }}"
+          TAG="${{ inputs.release_tag }}"
+          gh release upload "$TAG" --clobber \
+            "release/LocalCode-v${VER}-mac-arm64.dmg#LocalCode-v${VER}-mac-arm64.dmg (macOS Apple Silicon M1/M2/M3/M4 一键安装包)" \
+            "release/LocalCode-v${VER}-mac-x64.dmg#LocalCode-v${VER}-mac-x64.dmg (macOS Intel 芯片一键安装包)"
