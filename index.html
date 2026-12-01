@@ -1241,6 +1241,120 @@
     .f-val { font-family: var(--font-mono); font-size: 20px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
     .f-sub { font-size: 11.5px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
+    /* ================= Every Step Counts · Skill Mastery Journal ================= */
+    .esc-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .esc-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .esc-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      color: var(--ok);
+      margin-bottom: 4px;
+    }
+    .esc-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+    .esc-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+    .esc-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .esc-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 820px) { .esc-grid { grid-template-columns: 1fr; } }
+    .esc-item {
+      padding: 11px 13px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-gutter);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: border-color 140ms;
+    }
+    .esc-item.mastered { background: var(--bg-surface); border-color: var(--ok-bd); }
+    .esc-item.active { background: var(--bg-surface); border-color: var(--border-strong); }
+    .esc-item.locked { opacity: 0.56; }
+    .esc-mark {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: grid;
+      place-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1.5px solid var(--border-strong);
+      color: var(--ink-3);
+    }
+    .esc-item.mastered .esc-mark { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .esc-item.active .esc-mark { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .esc-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .esc-top-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .esc-name { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .esc-desc { font-size: 12px; color: var(--ink-2); line-height: 1.55; }
+    .esc-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 2px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+    .esc-pill-link {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink);
+      border-radius: 4px;
+      padding: 1px 7px;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .esc-pill-link:hover { background: var(--bg-hover); }
+    .esc-toast-strip {
+      margin-bottom: 12px;
+      padding: 9px 13px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--ok-bd);
+      background: var(--ok-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .esc-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ok);
+      margin-right: 6px;
+    }
+
     .focus-wrap { position: relative; }
     .timer-pill {
       height: 28px;
@@ -1500,6 +1614,7 @@
         </div>
       </div>
       <div class="focus-strip" id="overviewFocusStrip"></div>
+      <section class="esc-panel" id="escPanel"></section>
       <div class="days-grid" id="daysGrid"></div>
     </div>
   </main>
@@ -1827,7 +1942,179 @@
       wsScope: "problem",
       wsSpecData: null,
       lastImportFixPrompt: "",
+      // Every Step Counts filter
+      escShowAll: false,
     };
+
+    // ================= Every Step Counts · 16 Core DA/DE Skills =================
+    const SKILL_TREE = [
+      {
+        id: "sql-filter-sort", track: "SQL", dayRange: "Day 1",
+        name: "单表筛选、计算列与排序截断",
+        desc: "你已经能从业务明细表中用 WHERE / IN / AND 过滤脏数据，写出派生计算列，并用 ORDER BY + LIMIT 提取 Top-N。",
+        resume: "熟练掌握 SQL 单表条件筛选、字段派生计算、空值边界处理及多字段排序 Top-N 提取",
+        pids: ["d01-sql-1", "d01-sql-2", "d01-sql-3"],
+      },
+      {
+        id: "sql-agg-having", track: "SQL", dayRange: "Day 2",
+        name: "分组聚合与 WHERE / HAVING 口径区分",
+        desc: "你已经能把原始订单流水折叠为多维汇总报表，精准分清行级过滤（WHERE）与组后筛选（HAVING）。",
+        resume: "精通 SQL 分组聚合（COUNT/SUM/AVG/MAX）报表统计，能准确区分 WHERE 与 HAVING 口径",
+        pids: ["d02-sql-1", "d02-sql-2", "d02-sql-3"],
+      },
+      {
+        id: "sql-join-antijoin", track: "SQL", dayRange: "Day 3",
+        name: "多表连接与 LEFT JOIN 反查防坑",
+        desc: "你已经能安全拼接多张业务表，避开 LEFT JOIN 条件写错位置的坑，并用 COALESCE 补零和 IS NULL 反查未转化用户。",
+        resume: "熟练运用 INNER / LEFT JOIN 关联多表，掌握 ON vs WHERE 过滤差异与 IS NULL 反查留白分析",
+        pids: ["d03-sql-1", "d03-sql-2"],
+      },
+      {
+        id: "sql-case-pivot", track: "SQL", dayRange: "Day 4",
+        name: "CASE WHEN 条件聚合与行转列",
+        desc: "你已经能在单次表扫描中用 SUM(CASE WHEN ...) 并行输出多口径业务指标（如支付单与取消单横向透视）。",
+        resume: "掌握 CASE WHEN 条件聚合与行转列透视技巧，能够高效输出多口径对比指标",
+        pids: ["d04-sql-1"],
+      },
+      {
+        id: "sql-cte-pipeline", track: "SQL", dayRange: "Day 4",
+        name: "WITH CTE 分步建模与子查询拆解",
+        desc: "你已经能用 WITH CTE 写出模块化、易读易维护的分步分析 SQL，告别难以排查的嵌套子查询。",
+        resume: "善于使用 WITH CTE 分层拆解复杂分析逻辑，编写清晰可维护的模块化 SQL",
+        pids: ["d04-sql-2"],
+      },
+      {
+        id: "sql-window-topn", track: "SQL", dayRange: "Day 5",
+        name: "窗口函数分组 Top-N 排名",
+        desc: "你已经拿下大厂 SQL 面试第一高频题型，能用 ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...) 提取每组前 N 名。",
+        resume: "熟练运用窗口函数（ROW_NUMBER / RANK / DENSE_RANK）解决分组 Top-N 与排名类业务需求",
+        pids: ["d05-sql-1", "d05-sql-2"],
+      },
+      {
+        id: "sql-window-rolling", track: "SQL", dayRange: "Day 6",
+        name: "偏移窗口与滚动累计计算",
+        desc: "你已经能用 LAG/LEAD 计算用户复购间隔天数，并用 ROWS BETWEEN 构建历史累计消费与近 N 单滚动均值。",
+        resume: "掌握 LAG/LEAD 偏移窗口与 ROWS BETWEEN 滚动窗口，能实现复购周期、累计及移动平均统计",
+        pids: ["d06-sql-1", "d06-sql-2"],
+      },
+      {
+        id: "sql-streak-retention", track: "SQL", dayRange: "Day 7",
+        name: "连续登录与次日留存率大题建模",
+        desc: "你已经能独立写出大厂高频压轴 SQL：通过去重 + 日期减序号锚点法求最大连登天数，以及标准 Cohort 次日留存率。",
+        resume: "具备连续活跃（日期锚点法）与 Cohort 留存率等高频用户增长指标的独立 SQL 建模能力",
+        pids: ["d07-sql-1", "d07-sql-2"],
+      },
+      {
+        id: "sql-peak-concurrency", track: "SQL", dayRange: "Day 8",
+        name: "事件流扫描线与同时在线峰值",
+        desc: "你已经掌握了把进出时间区间拆为 +1/-1 事件流并累计求并发峰值的高阶数仓分析思维。",
+        resume: "掌握 UNION ALL 事件流拆解与累计求并发峰值（同时在线人数）分析方法",
+        pids: ["d08-sql-1"],
+      },
+      {
+        id: "sql-bi-rfm", track: "SQL", dayRange: "Day 9–10",
+        name: "多维经营看板（ARPU）与 RFM 用户分层",
+        desc: "你已经能端到端写出贴近真实数仓 DWS/ADS 层的多维营收、人均消费（ARPU）及 RFM 客户价值分层查询。",
+        resume: "能独立构建 DWS/ADS 风格的多维经营指标（GMV/ARPU）与 RFM 用户价值分层 SQL 模型",
+        pids: ["d09-sql-1", "d09-sql-2", "d10-sql-1"],
+      },
+      {
+        id: "py-hash-counting", track: "Python", dayRange: "Day 2–3",
+        name: "哈希表计数与 O(n) 降维查重",
+        desc: "你已经建立了时间复杂度直觉，能用 dict / set 把嵌套循环 O(n²) 降维成一次遍历的 O(n) 高效代码。",
+        resume: "熟练使用 Python dict/set 进行 O(n) 哈希查重、频次统计与分组聚合",
+        pids: ["d02-py-1", "d03-py-1", "d03-py-2"],
+      },
+      {
+        id: "py-prefix-sum", track: "Python", dayRange: "Day 4",
+        name: "前缀和与区间统计思维",
+        desc: "你已经能结合前缀和与哈希表，在 O(n) 时间内解决连续子数组求和与左右乘积类问题。",
+        resume: "掌握前缀和 + 哈希表及前后缀分解思想，能高效求解连续子数组统计问题",
+        pids: ["d04-py-1", "d04-py-2"],
+      },
+      {
+        id: "py-heap-topk", track: "Python", dayRange: "Day 5",
+        name: "堆（Heapq）与海量数据 Top-K",
+        desc: "你已经能用 Python heapq 维护固定大小的小根堆，实现无需全量排序的高效 Top-K 筛选。",
+        resume: "熟悉 Python heapq 堆结构与 Counter，能够高效实现流式/海量数据 Top-K 筛选",
+        pids: ["d05-py-1", "d05-py-2"],
+      },
+      {
+        id: "py-sliding-two-ptr", track: "Python", dayRange: "Day 6",
+        name: "滑动窗口与双指针线性扫描",
+        desc: "你已经能通过动态维护左右指针区间不变量，用 O(n) 扫描解决最长无重复子串与双指针极值问题。",
+        resume: "掌握滑动窗口与对撞双指针线性扫描模板，能独立解决子串与区间极值问题",
+        pids: ["d06-py-1", "d06-py-2"],
+      },
+      {
+        id: "py-stack-greedy-bs", track: "Python", dayRange: "Day 7–8",
+        name: "栈、单调栈、区间贪心与二分查找",
+        desc: "你已经掌握了括号匹配、单调栈、重叠区间合并、扫描线会议室调度以及稳健不死循环的闭区间二分模板。",
+        resume: "掌握单调栈、贪心区间合并、扫描线调度及闭区间二分查找（lower_bound）等核心算法模板",
+        pids: ["d07-py-1", "d07-py-2", "d08-py-1", "d08-py-2", "d08-py-3"],
+      },
+      {
+        id: "py-graph-dp", track: "Python", dayRange: "Day 9–10",
+        name: "图搜索、DAG 拓扑排序与动态规划",
+        desc: "你已经能写出网格 DFS、数仓任务依赖 DAG 拓扑排序（Kahn 算法）以及线性/背包动态规划状态转移。",
+        resume: "具备网格 DFS、DAG 任务依赖拓扑排序及经典动态规划（线性 DP / 背包 DP）编码能力",
+        pids: ["d09-py-1", "d09-py-2", "d10-py-1", "d10-py-2"],
+      },
+    ];
+
+    function inferSkillForProblem(p) {
+      if (!p) return null;
+      const direct = SKILL_TREE.find((sk) => sk.pids.includes(p.id));
+      if (direct) return direct;
+      const sol = String(p.solution || "").toUpperCase();
+      const day = Number(p.day || 1);
+      if (p.type === "sql") {
+        if (sol.includes("UNION ALL") && (sol.includes("DELTA") || sol.includes("OVER"))) return SKILL_TREE.find((s) => s.id === "sql-peak-concurrency");
+        if (sol.includes("LAG(") || sol.includes("LEAD(") || sol.includes("ROWS BETWEEN")) return SKILL_TREE.find((s) => s.id === "sql-window-rolling");
+        if (sol.includes("ROW_NUMBER(") || sol.includes("RANK(") || sol.includes("DENSE_RANK(")) return SKILL_TREE.find((s) => s.id === "sql-window-topn");
+        if (sol.includes("LEFT JOIN") || sol.includes("INNER JOIN") || sol.includes(" JOIN ")) return SKILL_TREE.find((s) => s.id === "sql-join-antijoin");
+        if (sol.includes("WITH ")) return SKILL_TREE.find((s) => s.id === "sql-cte-pipeline");
+        if (sol.includes("CASE ") && sol.includes("WHEN ")) return SKILL_TREE.find((s) => s.id === "sql-case-pivot");
+        if (sol.includes("GROUP BY") || sol.includes("HAVING ")) return SKILL_TREE.find((s) => s.id === "sql-agg-having");
+        if (day >= 9) return SKILL_TREE.find((s) => s.id === "sql-bi-rfm");
+        if (day === 7) return SKILL_TREE.find((s) => s.id === "sql-streak-retention");
+        return SKILL_TREE.find((s) => s.id === "sql-filter-sort");
+      } else {
+        if (day <= 3) return SKILL_TREE.find((s) => s.id === "py-hash-counting");
+        if (day === 4) return SKILL_TREE.find((s) => s.id === "py-prefix-sum");
+        if (day === 5) return SKILL_TREE.find((s) => s.id === "py-heap-topk");
+        if (day === 6) return SKILL_TREE.find((s) => s.id === "py-sliding-two-ptr");
+        if (day <= 8) return SKILL_TREE.find((s) => s.id === "py-stack-greedy-bs");
+        return SKILL_TREE.find((s) => s.id === "py-graph-dp");
+      }
+    }
+
+    function computeSkillProgress() {
+      const customBySkill = new Map();
+      for (const p of state.problems) {
+        if (!p.custom) continue;
+        const sk = inferSkillForProblem(p);
+        if (!sk) continue;
+        if (!customBySkill.has(sk.id)) customBySkill.set(sk.id, []);
+        customBySkill.get(sk.id).push(p);
+      }
+
+      return SKILL_TREE.map((sk) => {
+        const coreTotal = sk.pids.length;
+        const coreSolved = sk.pids.filter((id) => state.solved.has(id)).length;
+        const customs = customBySkill.get(sk.id) || [];
+        const customSolved = customs.filter((p) => state.solved.has(p.id)).length;
+        const allIds = [...sk.pids, ...customs.map((p) => p.id)];
+        const scores = allIds
+          .map((id) => state.stats[id] && state.stats[id].best_score)
+          .filter((v) => v !== null && v !== undefined);
+        const bestScore = scores.length ? Math.max(...scores) : null;
+        const bestGrade = bestScore === null ? null : bestScore >= 90 ? "S" : bestScore >= 80 ? "A" : bestScore >= 65 ? "B" : "C";
+        const status = coreSolved >= coreTotal ? "mastered" : (coreSolved > 0 || customSolved > 0) ? "active" : "locked";
+        const nextPid = sk.pids.find((id) => !state.solved.has(id)) || (customs.find((p) => !state.solved.has(p.id))?.id) || sk.pids[0];
+        return { ...sk, coreTotal, coreSolved, customSolved, totalSolved: coreSolved + customSolved, bestScore, bestGrade, status, nextPid };
+      });
+    }
 
     function fmtClock(sec) {
       const s = Math.max(0, Math.floor(sec || 0));
@@ -2257,9 +2544,125 @@
       }
     }
 
+    function renderEveryStepCounts() {
+      const panel = $("escPanel");
+      if (!panel) return;
+      const skills = computeSkillProgress();
+      const mastered = skills.filter((s) => s.status === "mastered");
+      const active = skills.filter((s) => s.status === "active");
+      const locked = skills.filter((s) => s.status === "locked");
+      const totalSolved = state.problems.filter((p) => state.solved.has(p.id)).length;
+      const customSolved = state.problems.filter((p) => p.custom && state.solved.has(p.id)).length;
+
+      let displayList;
+      if (state.escShowAll) {
+        displayList = skills;
+      } else {
+        const unlocked = [...mastered, ...active];
+        const nextUpcoming = locked.slice(0, unlocked.length ? 2 : 4);
+        displayList = [...unlocked, ...nextUpcoming];
+      }
+
+      const headline = mastered.length
+        ? `你已掌握 ${mastered.length} / ${skills.length} 项 DA/DE 实战技能`
+        : active.length
+          ? `正在点亮第 1 项核心技能（已推进 ${active.length} 项）`
+          : `准备好迈出第一步，点亮你的第 1 项实战技能`;
+
+      const subline = totalSolved > 0
+        ? `已通过 ${totalSolved} 道真实判题练习${customSolved ? `（含 ${customSolved} 道 GPT 巩固加练）` : ""} · 每一道跑通的题，都是写进简历的硬底气。`
+        : `从零起步并不可怕——每通过一道题，这里都会记录你真正掌握的可迁移工程能力。`;
+
+      panel.innerHTML = `
+        <div class="esc-head">
+          <div>
+            <div class="esc-eyebrow">EVERY STEP COUNTS · 能力成长日志</div>
+            <h2 class="esc-title">${esc(headline)}</h2>
+            <p class="esc-sub">${esc(subline)}</p>
+          </div>
+          <div class="esc-actions">
+            <button class="btn" id="btnToggleEscAll" style="height:28px; font-size:12px;">
+              ${state.escShowAll ? "收起未解锁项" : `查看全部 ${skills.length} 项技能`}
+            </button>
+            <button class="btn" id="btnCopyResumeSkills" style="height:28px; font-size:12px;" title="把你已掌握的能力整理成可直接写入 DA/DE 实习简历的技能表述">
+              复制简历技能表述
+            </button>
+          </div>
+        </div>
+        <div class="esc-grid">
+          ${displayList.map((s) => {
+            const mark = s.status === "mastered" ? "✓" : s.status === "active" ? "◐" : "·";
+            const proof = s.status === "mastered"
+              ? `已掌握 · 核心 ${s.coreSolved}/${s.coreTotal}${s.customSolved ? ` + ${s.customSolved} 巩固题` : ""}`
+              : s.status === "active"
+                ? `推进中 · 核心 ${s.coreSolved}/${s.coreTotal}${s.customSolved ? ` + ${s.customSolved} 巩固题` : ""}`
+                : `待解锁 · ${s.coreTotal} 道核心题`;
+            return `
+              <div class="esc-item ${s.status}">
+                <div class="esc-mark">${mark}</div>
+                <div class="esc-info">
+                  <div class="esc-top-line">
+                    <span class="esc-name">${esc(s.name)}</span>
+                    <div style="display:flex; align-items:center; gap:5px;">
+                      <span class="micro-tag ${s.track === "SQL" ? "mt-sql" : "mt-py"}">${s.track}</span>
+                      <span style="font-family:var(--font-mono); font-size:10.5px; color:var(--ink-3);">${esc(s.dayRange)}</span>
+                      ${s.bestGrade ? `<span class="grade-pill g-${esc(s.bestGrade)}">${esc(s.bestGrade)}</span>` : ""}
+                    </div>
+                  </div>
+                  <div class="esc-desc">${esc(s.desc)}</div>
+                  <div class="esc-meta">
+                    <span>${esc(proof)}</span>
+                    ${s.status !== "mastered" && s.nextPid ? `<button class="esc-pill-link" data-esc-go="${esc(s.nextPid)}">${s.status === "active" ? "继续点亮 →" : "去挑战 →"}</button>` : ""}
+                  </div>
+                </div>
+              </div>`;
+          }).join("")}
+        </div>
+      `;
+
+      const toggleBtn = $("btnToggleEscAll");
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          state.escShowAll = !state.escShowAll;
+          renderEveryStepCounts();
+        });
+      }
+      const copyBtn = $("btnCopyResumeSkills");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", async () => {
+          const earned = skills.filter((s) => s.status === "mastered" || s.status === "active");
+          if (!earned.length) {
+            toast("先通过第 1 道题，就能一键生成你的简历技能表述！");
+            return;
+          }
+          const sqlItems = earned.filter((s) => s.track === "SQL").map((s) => `- ${s.resume}（${s.status === "mastered" ? "已掌握" : "实战练习中"}）`);
+          const pyItems = earned.filter((s) => s.track === "Python").map((s) => `- ${s.resume}（${s.status === "mastered" ? "已掌握" : "实战练习中"}）`);
+          const lines = [
+            "【LocalCode · Every Step Counts 已验证实战技能】",
+            ...(sqlItems.length ? ["\nSQL 数据分析与数仓：", ...sqlItems] : []),
+            ...(pyItems.length ? ["\nPython 数据处理与算法：", ...pyItems] : []),
+          ];
+          await copyTextToClipboard(lines.join("\n"));
+          toast(`已复制 ${earned.length} 项已验证实战技能，可直接用于简历或复盘`);
+        });
+      }
+      panel.querySelectorAll("[data-esc-go]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const pid = b.dataset.escGo;
+          const tp = state.problems.find((x) => x.id === pid);
+          if (tp) {
+            state.currentDay = tp.day || 1;
+            state.currentPid = tp.id;
+            setView("practice");
+          }
+        });
+      });
+    }
+
     function renderOverview() {
       updateProgressHeaders();
       renderOverviewFocusStrip();
+      renderEveryStepCounts();
       $("daysGrid").innerHTML = state.days.map((d) => {
         const list = dayProblems(d.day);
         const done = list.filter((p) => state.solved.has(p.id)).length;
@@ -3269,6 +3672,27 @@
         </div>`;
     }
 
+    function everyStepToastHtml(p) {
+      const sk = inferSkillForProblem(p);
+      if (!sk) return "";
+      const all = computeSkillProgress();
+      const cur = all.find((x) => x.id === sk.id);
+      const masteredCnt = all.filter((x) => x.status === "mastered").length;
+      const badge = cur && cur.status === "mastered"
+        ? `技能已点亮（核心 ${cur.coreSolved}/${cur.coreTotal}${cur.customSolved ? ` + ${cur.customSolved} 巩固` : ""}）`
+        : cur
+          ? `技能推进中（${cur.coreSolved}/${cur.coreTotal}${cur.customSolved ? ` + ${cur.customSolved} 巩固` : ""}）`
+          : "";
+      return `
+        <div class="esc-toast-strip">
+          <div>
+            <span class="esc-tag">EVERY STEP COUNTS</span>
+            <span>本题沉淀能力：<strong>${esc(sk.name)}</strong> · ${esc(badge)} · 累计已掌握 ${masteredCnt}/${all.length} 项</span>
+          </div>
+          <button class="btn btn-ghost" id="btnViewSkillsWall" style="height:24px; font-size:11.5px; padding:0 8px;">查看技能日志 →</button>
+        </div>`;
+    }
+
     function renderJudge(res) {
       state.lastJudge = res;
       const p = curProblem();
@@ -3279,6 +3703,7 @@
         if (res.status === "accepted") {
           html += `<div class="verdict v-ok"><div><div class="v-head">✓ 通过 (Accepted)</div><div class="v-msg">查询结果与预期完全一致。</div></div>${nextActionButton()}</div>`;
           if (res.score_card) html += scoreCardHtml(res.score_card);
+          html += everyStepToastHtml(p);
         } else if (res.status === "wrong_answer") {
           html += `<div class="verdict v-err"><div><div class="v-head">结果与预期不符</div><div class="v-msg">${esc(res.diff_reason || "请对比下方输出差异。")}</div></div><div style="display:flex; gap:6px;"><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制并问 AI</button><button class="btn" id="btnGenDrillFromScore" style="height:28px; font-size:12px;">出巩固题</button></div></div>`;
         } else if (res.status === "ran") {
@@ -3300,6 +3725,7 @@
         if (res.status === "accepted") {
           html += `<div class="verdict v-ok"><div><div class="v-head">✓ 全部通过 (${res.results.length} / ${res.results.length})</div><div class="v-msg">所有测试用例验证成功。</div></div>${nextActionButton()}</div>`;
           if (res.score_card) html += scoreCardHtml(res.score_card);
+          html += everyStepToastHtml(p);
         } else if (res.status === "wrong_answer") {
           const n = res.results.filter((r) => r.passed).length;
           html += `<div class="verdict v-err"><div><div class="v-head">未通过 (${n} / ${res.results.length})</div><div class="v-msg">选择下方失败用例检查输入与输出差异。</div></div><div style="display:flex; gap:6px;"><button class="btn" id="btnAskAiFromErr" style="height:28px; font-size:12px;">复制并问 AI</button><button class="btn" id="btnGenDrillFromScore" style="height:28px; font-size:12px;">出巩固题</button></div></div>`;
@@ -3336,6 +3762,14 @@
       const drillBtn = $("btnGenDrillFromScore");
       if (drillBtn) {
         drillBtn.addEventListener("click", () => openWorkshop("export", "problem", p.id));
+      }
+
+      const skillsBtn = $("btnViewSkillsWall");
+      if (skillsBtn) {
+        skillsBtn.addEventListener("click", () => {
+          setView("overview");
+          setTimeout(() => $("escPanel")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+        });
       }
 
       const nb = $("btnGoNext");
