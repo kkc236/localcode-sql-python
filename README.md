@@ -1,41 +1,42 @@
 # LocalCode · 10 天 SQL & Python 算法沉浸式学习舱
 
-> 一款**零第三方依赖、离线秒开、极简纸墨风**的本地 LeetCode 式学习与刷题软件，内置完整的 **10 天渐进式课程 PPT（75 页）**、**38 道实战自动判题练习（20 SQL + 18 Python）** 以及 **3 篇配套系统教程**，面向数据分析（DA）/ 数据开发（DE）实习准备。
+> 一款**开箱即用、极简纸墨风**的本地 LeetCode 式桌面学习与刷题软件，内置完整的 **10 天渐进式课程 PPT（75 页）**、**38 道自动判题练习（20 SQL + 18 Python）**、**3 篇系统教材**、**单窗口 ChatGPT 内置分屏**、**专注计时与面试评分**、**GPT 专属 MD 巩固出题工坊** 以及 **Every Step Counts 能力成长日志**，专为数据分析（DA）/ 数据工程（DE）实习准备打造。
 
 ![LocalCode 界面预览](assets/preview.png)
 
 ---
 
-## 核心特性
+## 一键下载安装（Windows 10 / 11，推荐）
 
-- **零依赖开箱即用**：后端 100% 基于 Python 3 标准库（`http.server` + `sqlite3` + `subprocess`），前端纯原生 HTML/CSS/JS，无需 `npm` 或 `pip install`，克隆后一行命令即刻启动。
-- **极致克制的沉浸式阅读与编码体验**：
-  - 提供 **纸白 / 暖纸护眼 / 静谧暗夜** 三套低疲劳主题；
-  - 实时 SQL / Python 语法高亮、精准单列行号、可拖拽分屏、`Ctrl+K` 全局搜题、`Ctrl+Enter` 秒级判题；
-  - SQL 练习内置 **数据表交互预览**（点击列名直接插入代码）与零基础友好的 **积木辅助模式**。
-- **App 内置 PPT 阅读 + 一键调用本机 PowerPoint**：
-  - 全部 10 天课件已预渲染为高清幻灯片，在 App 内可直接用 `← / →` 沉浸翻阅，刷题时还能点「快速查阅本课 PPT」随时对照而不丢失代码；
-  - 同时支持一键在本地 PowerPoint / 默认软件中打开原 `.pptx` 文件。
-- **真实双引擎自动判题**：
-  - **SQL 引擎**：隔离内存 SQLite 实时执行，左右并排输出对比并标红差异单元格，附带中文新手排错诊断（中文引号、别名顺序、排序不符等）；
-  - **Python 引擎**：隔离子进程执行（3.5s 超时保护），支持逐用例输入/输出校验、`print()` 调试输出捕获与自定义校验器（拓扑排序、无序分组等）。
-- **可扩展的「题目容器」**：所有题目存储在结构化 `problems.json` 中，支持在界面直接导入 JSON 新题或刷新热加载。
+**无需提前安装 Python，无需安装 .NET，无需管理员权限**，发给任何人双击即可安装使用：
+
+1. 前往 [**GitHub Releases 最新版本页面**](https://github.com/kkc236/localcode-sql-python/releases/latest)
+2. 下载 **`LocalCode-Setup-v3.3.0-win-x64.exe`**（约 61 MB，标准图形化安装向导，支持一键创建桌面快捷方式、开始菜单及 Windows 标准卸载；升级安装自动保留已有做题进度）
+   - 也提供免安装绿色版 **`LocalCode-Portable-v3.3.0-win-x64.zip`**，解压后双击 `LocalCode.exe` 即可运行。
+3. 双击安装完成后，点击桌面 **`LocalCode 刷题软件`** 图标即刻开始学习！
 
 ---
 
-## 快速开始
+## 核心特性
 
-环境要求：**Python 3.10+**（无需安装任何第三方依赖包）
-
-```bash
-git clone https://github.com/kkc236/localcode-sql-python.git
-cd localcode-sql-python
-python server.py
-```
-
-启动后会自动在浏览器打开 `http://127.0.0.1:18765`。
-
-- **Windows 用户**：也可以直接双击目录内的 `双击启动_刷题软件.bat`（静默启动、自动探测空闲端口，并以独立应用窗口打开）。
+- **真·单窗口双内核桌面端（自带 ChatGPT 分屏）**：
+  - 原生 `.NET 9` + 双 Edge WebView2 架构，左侧学习舱直连 `127.0.0.1` 自动绕过本地代理，右侧内置真实 Edge 浏览器并持久化保存 ChatGPT / DeepSeek / Gemini / Kimi / Claude 登录态、上次对话 URL 与分屏宽度；
+  - 支持「复制提问上下文」「复制报错问 AI」一键带题提问。
+- **沉浸式纸墨风编辑器 & 智能 SQL 积木辅助**：
+  - 提供 **纸白 / 暖纸护眼 / 静谧暗夜** 三套低疲劳主题；
+  - 实时语法高亮、自动软换行 + 像素对齐行号、窄分屏自适应、标准 SQL 逻辑自动换行格式化；
+  - 新手友好的 **SQL 积木辅助**（CSPRNG 真随机洗牌 + 括号表达式整体成块 + 搭积木实时生成规范多行 SQL）。
+- **PPT 进度记忆 + 双层图片缓存 + 草稿防丢**：
+  - 自动记住你上次停留的页面、每天 PPT 读到第几页、代码草稿与半成品积木状态，重开软件无缝续接；
+  - 全部 75 页 PPT 支持 ETag 304 缓存与后台预加载，翻页零闪烁，也支持一键调用本机 PowerPoint 打开原 `.pptx`。
+- **专注计时、番茄钟与面试掌握度评分（S / A / B / C）**：
+  - 单题自动有效计时（切屏或闲置 90 秒自动暂停）、`15m / 25m / 45m` 番茄专注倒计时、沉浸免打扰模式与「盲刷重测」；
+  - 通关后按 **正确性（40）+ 一次精准度（20）+ 耗时效率（20）+ 独立完成度（20）** 生成透明评分卡。
+- **巩固出题工坊（每题/每课专属 MD → GPT 出题 → 沙箱校验一键导入）**：
+  - 全部题目与 10 天课程均配专属 Markdown 阐述文件（`problem_specs/`）与严格出题协议（[docs/GPT_PROBLEM_GENERATION_SPEC.md](docs/GPT_PROBLEM_GENERATION_SPEC.md)）；
+  - 顶栏点 **`巩固出题`** 一键复制含你当前成绩/代码画像的 MD 发给右侧 GPT，再把 GPT 整段回复粘贴回来——后端先在本地 SQLite 3.49 / Python 3.12 沙箱跑通参考答案再纯追加导入（永不覆盖内置原题）。
+- **Every Step Counts · 能力成长日志**：
+  - 自动统计你通过真实代码点亮的 **16 项 DA/DE 实战技能**（含 GPT 巩固加练证明），支持一键生成可写进实习简历的专业技能表述。
 
 ---
 
@@ -56,23 +57,41 @@ python server.py
 
 ---
 
+## 开发者从源码运行 / 自行打包安装包
+
+### 方式 A：跨平台源码直接启动（macOS / Linux / Windows，Python 3.10+ 零第三方依赖）
+```bash
+git clone https://github.com/kkc236/localcode-sql-python.git
+cd localcode-sql-python
+python server.py
+```
+
+### 方式 B：自行打包 Windows 免依赖安装程序（需 Windows + .NET 9 SDK）
+```powershell
+powershell -ExecutionPolicy Bypass -File .\installer\build_installer.ps1 -Version 3.3.0
+```
+打包产物会输出至 `release/LocalCode-Setup-v3.3.0-win-x64.exe` 与 `release/LocalCode-Portable-v3.3.0-win-x64.zip`。
+
+---
+
 ## 目录结构
 
 ```text
 localcode-sql-python/
-├── server.py               # 零依赖后端服务（SQL/Python 双判题引擎 + 课件接口）
-├── index.html              # 极简纸墨风单页前端（10天总览 / PPT阅读器 / 双栏刷题舱）
-├── problems.json           # 10 天课程元数据与 38 道结构化题库
-├── launcher.pyw            # Windows 无黑框静默启动器（自动端口管理）
-├── 双击启动_刷题软件.bat     # Windows 一键启动脚本
-├── docs/                   # 3 篇系统文字教程（SQL基础 / SQL面试进阶 / Python算法）
-├── slides/                 # 10 天完整可编辑 .pptx 课件及生成脚本
-├── slides_cache/           # 预渲染的 75 页高清幻灯片（跨平台免 PowerPoint 直接浏览）
-└── assets/                 # README 预览截图
+├── server.py                  # 零依赖后端服务（SQLite/Python 判题、专注评分、MD 规范、沙箱验题导入）
+├── index.html                 # 极简纸墨风单页前端（总览 / Every Step Counts / PPT / 练习舱 / 巩固工坊）
+├── problems.json              # 10 天课程元数据与 38 道内置自动判题题库
+├── problem_specs/             # 48 份单题与整课专属阐述 Markdown（供 GPT 精准出巩固题）
+├── desktop/LocalCodeDesktop/  # .NET 9 + 双 Edge WebView2 单窗口原生桌面端源码
+├── installer/                 # Windows 原生图形化安装程序（LocalCode-Setup.exe）源码与打包脚本
+├── docs/                      # 3 篇系统教材 + GPT 巩固出题总规范手册
+├── slides/                    # 10 天可编辑 .pptx 课件及生成脚本
+├── slides_cache/              # 预渲染的 75 页高清幻灯片
+└── assets/                    # README 预览截图
 ```
 
 ---
 
 ## 开源协议
 
-本项目基于 [MIT License](LICENSE) 开源，欢迎 Star、Fork 或自由添加你自己的题目到 `problems.json`。
+本项目基于 [MIT License](LICENSE) 开源，欢迎 Star、Fork，或直接把 Releases 中的安装程序分享给正在准备 DA / DE 实习的同学！

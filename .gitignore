@@ -11,10 +11,14 @@ __pycache__/
 .venv/
 venv/
 
-# .NET build outputs
+# .NET build outputs & release packages
 desktop/*/bin/
 desktop/*/obj/
 desktop/*/dist/
+desktop/*/publish/
+build_cache/
+release/
+installer/out/
 
 # OS / Editor
 .DS_Store

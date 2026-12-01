@@ -21,9 +21,12 @@ import time
 import urllib.parse
 import webbrowser
 
+BASE_DIR = Path(__file__).resolve().parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
 from ai_dock import AI_PROVIDERS, open_ai_split_dock, restore_single_screen
 
-BASE_DIR = Path(__file__).resolve().parent
 PROBLEMS_FILE = BASE_DIR / "problems.json"
 PROGRESS_FILE = BASE_DIR / "progress.json"
 INDEX_FILE = BASE_DIR / "index.html"

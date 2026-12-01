@@ -269,8 +269,11 @@ public sealed class MainForm : Form
         return chosen;
     }
 
-    private static string FindPythonExecutable()
+    private string FindPythonExecutable()
     {
+        var bundled = Path.Combine(_appRoot, "python-embed", "python.exe");
+        if (File.Exists(bundled)) return bundled;
+
         var candidates = new[]
         {
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\Python\Python312\python.exe"),
@@ -304,6 +307,8 @@ public sealed class MainForm : Form
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
+        psi.Environment["PYTHONUTF8"] = "1";
+        psi.Environment["PYTHONIOENCODING"] = "utf-8";
         var stderrBuf = new StringBuilder();
         _serverProc = new Process { StartInfo = psi, EnableRaisingEvents = true };
         _serverProc.OutputDataReceived += (_, _) => { };
