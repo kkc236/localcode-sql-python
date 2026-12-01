@@ -57,4 +57,5 @@ ORDER BY total_sales DESC, u.city ASC, o.category ASC;
 ## 6. 建议 GPT 生成的巩固变式方向
 - 多表连接防坑：重点强化 `LEFT JOIN` 中把右表过滤条件写在 `ON` 还是 `WHERE` 的区别，以及 `COALESCE(..., 0)` 或反查 `IS NULL`。
 - 分组聚合与条件统计：设计带脏数据（如 `cancelled` / `refunded` / `NULL`）的业务表，强化 `WHERE` 前置过滤与 `HAVING` 组后筛选或 `CASE WHEN` 行转列。
+- 题干必须写明表名（硬性要求）：在 `description` 题目描述中，必须用反引号明确告知本题需要查询的全部数据表英文表名（如 `orders`、`users` 或自定义表名），严禁省略表名。
 - 拆解与进阶二选一：若学习者本题得分 < 80 或有报错，优先出 1 道「拆解降维巩固题」；若已 S/A 级通过，出 1 道「大厂面试加压变式题」。

@@ -16,11 +16,15 @@
 3. **输出格式铁律**：
    - 在回复中输出 **一个标准 ```` ```json ... ``` ```` 代码块**；
    - 顶层支持单个题目对象 `{ ... }`，也支持题目数组 `[ { ... }, { ... } ]`；
-   - 所有字符串必须符合标准 JSON 转义（换行使用 `\n`，不要写尾随逗号、注释或单引号 JSON 键名）。
+   - 所有字符串必须符合标准 JSON 转义（换行使用 `\n`，不要写尾随逗号、注释或单引号 JSON 键名）；
+   - **SQL 题干必须明确写出表名**：每一道 SQL 题的 `description` 中必须用反引号明确告知本题查询所涉及的**全部数据表英文表名**（如 `` `delivery_orders` ``、`` `users` ``、`` `orders` ``），严禁省略表名让学习者自己猜。
 
 ---
 
 ## 2. SQL 题标准 JSON Schema（SQLite 3.49）
+
+### 题干必填要求（重要）
+- **必须在题目描述（`description`）中明确写出全部涉及的数据表表名**（用反引号包裹，例如“从 `` `delivery_orders` `` 表中……”或“关联 `` `users` `` 与 `` `orders` `` 两表……”），严禁只说“从订单表中”而不写英文表名。
 
 ### SQLite 3.49 语法兼容清单
 - ✅ 支持：`WITH` CTE、`ROW_NUMBER() / RANK() / DENSE_RANK() / LAG() / LEAD()`、`OVER (PARTITION BY ... ORDER BY ... ROWS BETWEEN ...)`、`CASE WHEN`、`COALESCE`、`NULLIF`、`CAST(... AS REAL/INTEGER)`、`ROUND`、`DATE(col, '+1 day')`、`JULIANDAY(a) - JULIANDAY(b)`、`STRFTIME`、`||` 字符串拼接、`INNER JOIN` / `LEFT JOIN` / `UNION ALL`。
@@ -117,7 +121,7 @@
 | `type` | 通用 | 是 | `"sql"` 或 `"python"` |
 | `difficulty` | 通用 | 是 | `"入门"` / `"进阶"` / `"面试高频"` |
 | `title` | 通用 | 是 | 简洁清晰的中文题目标题 |
-| `description` | 通用 | 是 | 支持基础 Markdown（段落、`-` 列表、`` `代码` ``、`**加粗**`） |
+| `description` | 通用 | 是 | 支持基础 Markdown（段落、`-` 列表、`` `代码` ``、`**加粗**`）；**SQL 题必须在题干中明确写出全部查询表名** |
 | `starter_code` | 通用 | 推荐 | 编辑器初始模板代码 |
 | `hint` | 通用 | 推荐 | 思路点拨（不直接剧透完整答案） |
 | `solution` | 通用 | 是 | 经沙箱验证通过的标准参考答案 |

@@ -421,6 +421,7 @@ def infer_consolidation_angles(problem: dict, day_obj: dict | None) -> list[str]
             angles.append("时间序列与留存/连登：设计日期间隔、复购周期、次日/7日留存或连续达标天数的变式场景，考察去重与边界日期处理。")
         if not angles:
             angles.append("同考点业务迁移：保持核心 SQL 语法结构一致，换一个新的业务数据集或增加 1 个容易踩坑的边界条件（如排序空值、并列第二、过滤取消单）。")
+        angles.append("题干必须写明表名（硬性要求）：在 `description` 题目描述中，必须用反引号明确告知本题需要查询的全部数据表英文表名（如 `orders`、`users` 或自定义表名），严禁省略表名。")
         angles.append("拆解与进阶二选一：若学习者本题得分 < 80 或有报错，优先出 1 道「拆解降维巩固题」；若已 S/A 级通过，出 1 道「大厂面试加压变式题」。")
         return angles
     else:
@@ -428,6 +429,7 @@ def infer_consolidation_angles(problem: dict, day_obj: dict | None) -> list[str]
             "同算法模板迁移：保留核心数据结构/算法思想（如哈希表、双指针、滑窗、栈、堆、贪心、DFS、DP），替换成贴近数据分析/工程的新业务外壳。",
             "边界条件加压：在 `test_cases` 中必须覆盖空输入、单元素、重复元素、全负数/极值等面试高频边界用例（至少 5 组测试用例）。",
             "复杂度要求明确：在题干中写清期望时间复杂度与空间复杂度（例如要求 O(n) 而非 O(n^2) 暴力解法）。",
+            "若顺带生成 SQL 巩固题，必须在 `description` 题干中用反引号明确写出全部涉及的数据表英文表名（严禁省略表名）。",
         ]
 
 
@@ -538,6 +540,7 @@ def render_day_spec_md(bank: dict, day_num: int) -> str:
         "## 4. 整课巩固出题建议",
         f"- 请围绕 **Day {day_num:02d}「{day_obj['title']}」** 的核心知识点，设计 **2 道** 互补的巩固题（例如 1 道 SQL 业务变式 + 1 道 Python 算法巩固，或针对学习者薄弱题型连续出 2 道由浅入深的巩固题）。",
         "- 避免照抄原题，请更换业务场景或加入 1～2 个真实大厂 DA/DE 面试高频边界陷阱。",
+        "- **题干必须写明表名（硬性要求）**：所有 SQL 题的 `description` 题目描述中，必须用反引号明确告知本题查询所涉及的全部数据表英文表名（如 `orders`、`users` 或自定义表名），严禁省略表名。",
         "",
     ]
     return "\n".join(lines)
@@ -580,6 +583,7 @@ def build_gpt_json_contract(target_day: int, preferred_type: str = "sql") -> str
 - **可附带 `"spec_md"` 字段**：用简短 Markdown 写明「这道巩固题考什么、为什么出这题、核心易错点」，导入时 LocalCode 会自动为该题生成专属 `.md` 阐述文件！
 
 ### A. SQL 题标准 JSON Schema（必须兼容 SQLite 3.49）
+- **题干必须写明表名（硬性要求）**：`description` 中必须用反引号明确写出本题查询需要用到的**全部数据表英文表名**（例如“从 `app_orders` 表中统计……”或“关联 `users` 与 `orders` 表……”），绝不能省略表名让学习者自己猜！
 - **SQLite 兼容铁律**：禁止使用 MySQL/PG 专属语法（如 `DATE_SUB`、`DATEDIFF`、`ILIKE`、`QUALIFY`、`FULL OUTER JOIN`、`STRING_AGG`）；日期差请用 `JULIANDAY(a) - JULIANDAY(b)`，日期偏移请用 `DATE(col, '+1 day')`，除法防整数截断请乘 `1.0 *`。
 - 数据来源二选一：
   - 复用内置数据集：`"dataset": "ecommerce_core"` 或 `"logins"` 或 `"live_room"`；
@@ -591,7 +595,7 @@ def build_gpt_json_contract(target_day: int, preferred_type: str = "sql") -> str
   "type": "sql",
   "difficulty": "进阶",
   "title": "巩固题标题（简洁业务名）",
-  "description": "清晰描述业务需求。\\n\\n**输出要求：**\\n- 列出需要输出的列名与含义\\n- 列出过滤与排序规则",
+  "description": "从 `app_orders` 表中，统计各城市已完成订单的总销售额。\\n\\n**输出要求：**\\n- 列出需要输出的列名与含义\\n- 列出过滤与排序规则",
   "tables": [
     {{
       "name": "app_orders",
@@ -764,6 +768,22 @@ def validate_and_normalize_problem(bank: dict, raw_p: dict) -> tuple[dict | None
                 item["ddl"] = infer_sqlite_ddl(item)
                 norm_tbls.append(item)
             p["tables"] = norm_tbls
+
+        # 兜底确保题干中明确露出所有用到的表名，避免 GPT 漏写表名
+        resolved_tbls = resolve_tables(bank, p)
+        sol_lower = str(p.get("solution") or "").lower()
+        used_names = [
+            t["name"]
+            for t in resolved_tbls
+            if t.get("name") and (len(resolved_tbls) == 1 or re.search(rf"\b{re.escape(str(t['name']).lower())}\b", sol_lower))
+        ]
+        if not used_names:
+            used_names = [t["name"] for t in resolved_tbls if t.get("name")]
+        desc_text = str(p.get("description") or "").strip()
+        missing_tbls = [name for name in used_names if not re.search(rf"\b{re.escape(name)}\b", desc_text, flags=re.IGNORECASE)]
+        if missing_tbls:
+            tbl_badges = "、".join(f"`{name}`" for name in used_names)
+            p["description"] = f"**涉及数据表**：{tbl_badges}\n\n{desc_text}"
 
         # Sandbox verify solution executes cleanly in SQLite 3.49
         check = judge_sql(bank, p, p["solution"], mode="submit")
@@ -1074,7 +1094,7 @@ class TrainerHandler(BaseHTTPRequestHandler):
             self._send_json({
                 "ok": True,
                 "app": "localcode",
-                "version": "3.2.1",
+                "version": "3.2.2",
                 "pid": os.getpid(),
                 "port": self.server.server_port,
                 "python": sys.version.split()[0],

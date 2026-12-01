@@ -3377,7 +3377,7 @@
         const d = await apiJson("/api/problems");
         if (!preserve) {
           apiJson("/api/health").then((h) => {
-            if (h && h.version && h.version < "3.2.1") {
+            if (h && h.version && h.version < "3.2.2") {
               if (window.chrome && window.chrome.webview && typeof window.chrome.webview.postMessage === "function") {
                 window.chrome.webview.postMessage(JSON.stringify({ type: "restart_backend" }));
               }
@@ -4059,7 +4059,7 @@
         "## 给 GPT 的严格出题指令与 LocalCode 一键导入规范",
         `请根据上面的内容与我的作答情况，为我出 **1～2 道针对性巩固题**，并只输出 **一个**标准 \`\`\`json ... \`\`\` 代码块（支持单题对象或题目数组）。`,
         `- 必填字段：\`id\`（如 \`drill-d${String(targetDay).padStart(2, "0")}-${prefType}-1\`）、\`day\`（${targetDay}）、\`type\`（"sql" 或 "python"）、\`difficulty\`（"入门"/"进阶"/"面试高频"）、\`title\`、\`description\`、\`starter_code\`、\`hint\`、\`solution\`、\`spec_md\`。`,
-        `- SQL 题必须 100% 兼容 **SQLite 3.49**（禁用 DATE_SUB/DATEDIFF/ILIKE/QUALIFY/FULL OUTER JOIN），可复用 \`dataset\`（ecommerce_core/logins/live_room）或自建 \`tables: [{"name","label","columns","rows"}]\`。`,
+        `- SQL 题必须 100% 兼容 **SQLite 3.49**（禁用 DATE_SUB/DATEDIFF/ILIKE/QUALIFY/FULL OUTER JOIN），**且必须在 \`description\` 题干中用反引号明确写出本题涉及的全部数据表英文表名（严禁省略表名）**；可复用 \`dataset\`（ecommerce_core/logins/live_room）或自建 \`tables: [{"name","label","columns","rows"}]\`。`,
         `- Python 题必须包含 \`entry_func\` 与至少 5 组边界完备的 \`test_cases: [{"args":[...],"expected":...}]\`，确保 \`solution\` 100% 通过。`,
       ].join("\n");
 
