@@ -1000,17 +1000,23 @@
     }
     .block-assist.active { display: flex; }
     .tray {
-      min-height: 76px;
-      padding: 12px;
+      min-height: 84px;
+      padding: 12px 12px 14px;
       border-radius: var(--r-sm);
       background: var(--bg-surface);
       border: 1px dashed var(--border-strong);
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       align-content: flex-start;
-      gap: 6px;
+      gap: 6px 2px;
+      outline: none;
+      cursor: text;
+      transition: border-color 140ms, box-shadow 140ms;
     }
-    .tray.filled { border-style: solid; border-color: var(--ink-3); }
+    .tray.filled { border-style: solid; border-color: var(--border-strong); }
+    .tray:focus { border-color: var(--tok-kw); box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12); }
+    .tray.drag-over-end { border-color: var(--tok-kw); background: var(--bg-subtle); }
     .chip {
       padding: 4px 10px;
       border-radius: 5px;
@@ -1021,13 +1027,94 @@
       border: 1px solid var(--border-strong);
       color: var(--ink);
       cursor: pointer;
-      transition: all 120ms;
+      transition: background 120ms, border-color 120ms, transform 120ms, opacity 120ms;
       user-select: none;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .chip:hover { background: var(--bg-hover); }
     .chip.kw { color: var(--tok-kw); }
     .chip.val { color: var(--tok-str); }
-    .chip.used { opacity: 0.3; pointer-events: none; }
+    .chip.nl-chip { padding: 3px 6px; font-size: 11px; color: var(--ink-3); border-style: dashed; background: var(--bg-subtle); }
+    .chip.used { opacity: 0.28; pointer-events: none; }
+    .chip.placed { padding: 4px 5px 4px 9px; cursor: grab; }
+    .chip.placed:active { cursor: grabbing; }
+    .chip.placed.dragging { opacity: 0.35; }
+    .chip.placed.drop-before::before,
+    .chip.placed.drop-after::after {
+      content: "";
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 2.5px;
+      border-radius: 2px;
+      background: var(--tok-kw);
+      pointer-events: none;
+    }
+    .chip.placed.drop-before::before { left: -5px; }
+    .chip.placed.drop-after::after { right: -5px; }
+    .chip-x {
+      width: 16px;
+      height: 16px;
+      border: none;
+      border-radius: 3px;
+      background: transparent;
+      color: var(--ink-3);
+      font-size: 12px;
+      line-height: 1;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+      opacity: 0.45;
+      transition: all 120ms;
+    }
+    .chip.placed:hover .chip-x { opacity: 0.9; }
+    .chip-x:hover { background: var(--err-bg); color: var(--err); opacity: 1 !important; }
+    .blk-slot {
+      width: 8px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: text;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .blk-slot::after {
+      content: "";
+      width: 2px;
+      height: 16px;
+      border-radius: 2px;
+      background: transparent;
+      transition: background 110ms;
+    }
+    .blk-slot:hover::after { background: var(--border-strong); }
+    .blk-slot.active-caret::after {
+      width: 2.5px;
+      height: 21px;
+      background: var(--tok-kw);
+      animation: blkBlink 1.05s ease-in-out infinite;
+    }
+    @keyframes blkBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.22; }
+    }
+    .blk-cursor-pill {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--tok-kw);
+      background: var(--sql-bg);
+      border: 1px solid rgba(3, 105, 161, 0.2);
+      padding: 1px 7px;
+      border-radius: 4px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .blk-cursor-pill.show { display: inline-flex; }
 
     .editor-foot {
       height: 46px;
@@ -1745,16 +1832,22 @@
           </div>
 
           <div class="block-assist" id="blockAssist">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:12px; color:var(--ink-2);">点击下方词块拼装 SQL，点击已放词块可移除</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="font-size:12px; color:var(--ink-2);">点词块左右/空隙移光标插入 · 拖拽调序 · 点 × 或 Backspace 删</span>
+                <span class="blk-cursor-pill" id="blkCursorPill">
+                  <span id="blkCursorTxt">中间插入中</span>
+                  <button type="button" id="btnBlkEnd" style="border:none; background:transparent; color:var(--tok-kw); font-weight:700; cursor:pointer; padding:0; font-size:11px;">回末尾 →</button>
+                </span>
+              </div>
               <div style="display:flex; gap:6px;">
                 <button class="btn btn-ghost" id="btnBlkShuffle" style="height:24px; font-size:11.5px;">重新打乱</button>
                 <button class="btn btn-ghost" id="btnBlkNl" style="height:24px; font-size:11.5px;">换行</button>
-                <button class="btn btn-ghost" id="btnBlkUndo" style="height:24px; font-size:11.5px;">撤销</button>
+                <button class="btn btn-ghost" id="btnBlkUndo" style="height:24px; font-size:11.5px;" title="撤销上一步操作 (Ctrl+Z)">撤销</button>
                 <button class="btn btn-ghost" id="btnBlkClr" style="height:24px; font-size:11.5px;">清空</button>
               </div>
             </div>
-            <div class="tray" id="blkTray"></div>
+            <div class="tray" id="blkTray" tabindex="0" aria-label="SQL 积木编辑区（支持光标定位、方向键、Backspace 与拖拽排序）"></div>
             <div id="blkPool" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
           </div>
 
@@ -1925,6 +2018,9 @@
       sessionTimer: null,
       blkPool: [],
       blkPlaced: [],
+      blkCursor: 0,
+      blkHistory: [],
+      blkDrag: null,
       lastJudge: null,
       aiProvider: localStorage.getItem("lc3_ai_provider") || "chatgpt",
       aiCustomUrl: localStorage.getItem("lc3_ai_custom_url") || "",
@@ -2407,9 +2503,7 @@
 
     function insertAt(text) {
       if (state.edMode === "blocks") {
-        state.blkPlaced.push({ id: "c" + Date.now(), text: text.trim(), kind: "id" });
-        renderBlocks();
-        syncBlocks();
+        insertBlockAtCursor({ id: "c" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), text: text.trim(), kind: "id" });
         return;
       }
       const ta = $("edTa"), s = ta.selectionStart, e = ta.selectionEnd;
@@ -3462,32 +3556,227 @@
       scheduleSave();
     }
 
+    function clampBlkCursor() {
+      state.blkCursor = Math.max(0, Math.min(state.blkPlaced.length, Number(state.blkCursor) || 0));
+    }
+
+    function pushBlkHistory() {
+      state.blkHistory.push({
+        placed: state.blkPlaced.slice(),
+        cursor: state.blkCursor,
+      });
+      if (state.blkHistory.length > 40) state.blkHistory.shift();
+    }
+
+    function insertBlockAtCursor(item) {
+      clampBlkCursor();
+      pushBlkHistory();
+      state.blkPlaced.splice(state.blkCursor, 0, item);
+      state.blkCursor += 1;
+      renderBlocks();
+      syncBlocks();
+    }
+
+    function removeBlockAt(idx) {
+      if (idx < 0 || idx >= state.blkPlaced.length) return;
+      pushBlkHistory();
+      state.blkPlaced.splice(idx, 1);
+      if (state.blkCursor > idx) state.blkCursor -= 1;
+      clampBlkCursor();
+      renderBlocks();
+      syncBlocks();
+    }
+
+    function moveBlockTo(fromIdx, toIdx) {
+      if (fromIdx < 0 || fromIdx >= state.blkPlaced.length) return;
+      let target = Math.max(0, Math.min(state.blkPlaced.length, toIdx));
+      if (target === fromIdx || target === fromIdx + 1) return;
+      pushBlkHistory();
+      const [moved] = state.blkPlaced.splice(fromIdx, 1);
+      if (fromIdx < target) target -= 1;
+      state.blkPlaced.splice(target, 0, moved);
+      state.blkCursor = target + 1;
+      renderBlocks();
+      syncBlocks();
+    }
+
+    function undoBlockAction() {
+      if (!state.blkHistory.length) {
+        if (state.blkPlaced.length) {
+          state.blkPlaced.pop();
+          clampBlkCursor();
+          renderBlocks();
+          syncBlocks();
+        }
+        return;
+      }
+      const prev = state.blkHistory.pop();
+      state.blkPlaced = prev.placed;
+      state.blkCursor = prev.cursor;
+      clampBlkCursor();
+      renderBlocks();
+      syncBlocks();
+    }
+
+    function updateBlkCursorPill() {
+      const pill = $("blkCursorPill");
+      if (!pill) return;
+      clampBlkCursor();
+      const inMiddle = state.blkPlaced.length > 0 && state.blkCursor < state.blkPlaced.length;
+      pill.classList.toggle("show", inMiddle);
+      if (inMiddle) {
+        $("blkCursorTxt").textContent = state.blkCursor === 0
+          ? "光标在最开头"
+          : `光标在第 ${state.blkCursor} 块后`;
+      }
+    }
+
     function renderBlocks() {
+      clampBlkCursor();
+      updateBlkCursorPill();
       const used = new Set(state.blkPlaced.filter((x) => !x.nl).map((x) => x.id));
       const tray = $("blkTray");
+
       if (!state.blkPlaced.length) {
         tray.classList.remove("filled");
-        tray.innerHTML = `<span style="font-size:12.5px; color:var(--ink-3); margin:auto;">点击下方词块依次拼接 SQL 语句</span>`;
+        tray.innerHTML = `<span class="blk-slot active-caret" data-slot="0"></span><span style="font-size:12.5px; color:var(--ink-3); pointer-events:none;">点击下方词块（或直接拖入此处）开始拼接 SQL</span>`;
       } else {
         tray.classList.add("filled");
-        tray.innerHTML = state.blkPlaced.map((it, idx) => {
-          if (it.nl) return `<div style="flex-basis:100%; height:0;"></div>`;
-          const autoBr = idx > 0 && !state.blkPlaced[idx - 1].nl && TRAY_BREAK_CLAUSES.has(it.text.toUpperCase())
-            ? `<div style="flex-basis:100%; height:0;"></div>`
-            : "";
-          return `${autoBr}<span class="chip ${it.kind}" data-rm="${idx}">${esc(it.text)}</span>`;
-        }).join("");
+        let html = "";
+        state.blkPlaced.forEach((it, idx) => {
+          const isCaretHere = state.blkCursor === idx;
+          const prevIsNl = idx > 0 && state.blkPlaced[idx - 1].nl;
+          const autoBr = idx > 0 && !it.nl && !prevIsNl && TRAY_BREAK_CLAUSES.has(it.text.toUpperCase());
+
+          // Place caret/slot BEFORE an auto clause break so end-of-previous-clause feels natural
+          if (autoBr) {
+            html += `<span class="blk-slot ${isCaretHere ? "active-caret" : ""}" data-slot="${idx}" title="点击将光标移至此处"></span>`;
+            html += `<div style="flex-basis:100%; height:0;"></div>`;
+          } else {
+            html += `<span class="blk-slot ${isCaretHere ? "active-caret" : ""}" data-slot="${idx}" title="点击将光标移至此处"></span>`;
+          }
+
+          if (it.nl) {
+            html += `<span class="chip placed nl-chip" draggable="true" data-idx="${idx}" title="手动换行（可拖拽或点 × 移除）"><span class="chip-txt">↵</span><button type="button" class="chip-x" data-rm="${idx}" title="移除换行">×</button></span><div style="flex-basis:100%; height:0;"></div>`;
+          } else {
+            html += `<span class="chip placed ${it.kind}" draggable="true" data-idx="${idx}" title="点击左/右侧移动插入光标 · 拖拽可调整顺序 · 右键或点 × 移除"><span class="chip-txt">${esc(it.text)}</span><button type="button" class="chip-x" data-rm="${idx}" title="移除该词块">×</button></span>`;
+          }
+        });
+        html += `<span class="blk-slot ${state.blkCursor === state.blkPlaced.length ? "active-caret" : ""}" data-slot="${state.blkPlaced.length}" title="点击将光标移至末尾"></span>`;
+        tray.innerHTML = html;
+
+        // 1. Slot click -> exact cursor positioning
+        tray.querySelectorAll("[data-slot]").forEach((el) => {
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.blkCursor = Number(el.dataset.slot);
+            renderBlocks();
+            tray.focus();
+          });
+        });
+
+        // 2. Remove button click -> zero-accident removal
         tray.querySelectorAll("[data-rm]").forEach((el) => {
-          el.addEventListener("click", () => { state.blkPlaced.splice(Number(el.dataset.rm), 1); renderBlocks(); syncBlocks(); });
+          el.addEventListener("click", (e) => {
+            e.stopPropagation();
+            removeBlockAt(Number(el.dataset.rm));
+            tray.focus();
+          });
+        });
+
+        // 3. Placed chip click (left/right half moves caret!) + right-click remove + Drag & Drop reorder
+        tray.querySelectorAll(".chip.placed").forEach((el) => {
+          const idx = Number(el.dataset.idx);
+          el.addEventListener("click", (e) => {
+            if (e.target.closest("[data-rm]")) return;
+            e.stopPropagation();
+            const r = el.getBoundingClientRect();
+            const isLeft = (e.clientX - r.left) < (r.width / 2);
+            state.blkCursor = isLeft ? idx : idx + 1;
+            renderBlocks();
+            tray.focus();
+          });
+          el.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            removeBlockAt(idx);
+          });
+          el.addEventListener("dragstart", (e) => {
+            state.blkDrag = { source: "tray", fromIdx: idx };
+            el.classList.add("dragging");
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", "tray:" + idx);
+            }
+          });
+          el.addEventListener("dragend", () => {
+            state.blkDrag = null;
+            el.classList.remove("dragging");
+            tray.classList.remove("drag-over-end");
+            tray.querySelectorAll(".drop-before, .drop-after").forEach((n) => n.classList.remove("drop-before", "drop-after"));
+          });
+          el.addEventListener("dragover", (e) => {
+            if (!state.blkDrag) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const r = el.getBoundingClientRect();
+            const isLeft = (e.clientX - r.left) < (r.width / 2);
+            tray.querySelectorAll(".drop-before, .drop-after").forEach((n) => {
+              if (n !== el) n.classList.remove("drop-before", "drop-after");
+            });
+            el.classList.toggle("drop-before", isLeft);
+            el.classList.toggle("drop-after", !isLeft);
+            tray.classList.remove("drag-over-end");
+          });
+          el.addEventListener("dragleave", () => {
+            el.classList.remove("drop-before", "drop-after");
+          });
+          el.addEventListener("drop", (e) => {
+            if (!state.blkDrag) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const r = el.getBoundingClientRect();
+            const isLeft = (e.clientX - r.left) < (r.width / 2);
+            const targetIdx = isLeft ? idx : idx + 1;
+            const drag = state.blkDrag;
+            state.blkDrag = null;
+            if (drag.source === "tray") {
+              moveBlockTo(drag.fromIdx, targetIdx);
+            } else if (drag.source === "pool") {
+              const b = state.blkPool.find((x) => x.id === drag.poolId);
+              if (b) {
+                state.blkCursor = targetIdx;
+                insertBlockAtCursor(b);
+              }
+            }
+            tray.focus();
+          });
         });
       }
+
+      // Render bottom pool chips (clickable to insert at cursor + draggable straight into middle of tray!)
       $("blkPool").innerHTML = state.blkPool
-        .map((b) => `<span class="chip ${b.kind} ${used.has(b.id) ? "used" : ""}" data-add="${b.id}">${esc(b.text)}</span>`)
+        .map((b) => `<span class="chip ${b.kind} ${used.has(b.id) ? "used" : ""}" draggable="${used.has(b.id) ? "false" : "true"}" data-add="${b.id}" title="点击插入到光标处，或直接拖入上方任意位置">${esc(b.text)}</span>`)
         .join("");
       $("blkPool").querySelectorAll("[data-add]").forEach((el) => {
         el.addEventListener("click", () => {
           const b = state.blkPool.find((x) => x.id === el.dataset.add);
-          if (b) { state.blkPlaced.push(b); renderBlocks(); syncBlocks(); }
+          if (b) {
+            insertBlockAtCursor(b);
+            $("blkTray").focus({ preventScroll: true });
+          }
+        });
+        el.addEventListener("dragstart", (e) => {
+          state.blkDrag = { source: "pool", poolId: el.dataset.add };
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "copy";
+            e.dataTransfer.setData("text/plain", "pool:" + el.dataset.add);
+          }
+        });
+        el.addEventListener("dragend", () => {
+          state.blkDrag = null;
+          tray.classList.remove("drag-over-end");
+          tray.querySelectorAll(".drop-before, .drop-after").forEach((n) => n.classList.remove("drop-before", "drop-after"));
         });
       });
     }
@@ -3531,6 +3820,8 @@
       $("btnFormatSql").style.display = p.type === "sql" ? "inline-flex" : "none";
       state.blkPool = p.type === "sql" ? buildSqlBlocks(p.solution) : [];
       state.blkPlaced = p.type === "sql" ? restorePlacedBlocks(state.blockDrafts[pid]) : [];
+      state.blkCursor = state.blkPlaced.length;
+      state.blkHistory = [];
       const initMode = opts.restoreMode && p.type === "sql" ? opts.restoreMode : "code";
       setEdMode(initMode, false);
 
@@ -4225,6 +4516,8 @@
       $("edTa").value = p.starter_code || "";
       syncEd();
       state.blkPlaced = [];
+      state.blkCursor = 0;
+      state.blkHistory = [];
       state.blockDrafts[p.id] = [];
       if (p.type === "sql") state.blkPool = buildSqlBlocks(p.solution);
       if (state.edMode === "blocks") renderBlocks();
@@ -4249,13 +4542,66 @@
       renderBlocks();
       toast("已重新随机洗牌");
     });
-    $("btnBlkNl").addEventListener("click", () => { state.blkPlaced.push({ nl: true }); renderBlocks(); syncBlocks(); });
-    $("btnBlkUndo").addEventListener("click", () => { state.blkPlaced.pop(); renderBlocks(); syncBlocks(); });
+    $("btnBlkEnd").addEventListener("click", () => {
+      state.blkCursor = state.blkPlaced.length;
+      renderBlocks();
+      $("blkTray").focus();
+    });
+    $("btnBlkNl").addEventListener("click", () => { insertBlockAtCursor({ nl: true }); $("blkTray").focus(); });
+    $("btnBlkUndo").addEventListener("click", () => { undoBlockAction(); $("blkTray").focus(); });
     $("btnBlkClr").addEventListener("click", () => {
+      if (state.blkPlaced.length) pushBlkHistory();
       state.blkPlaced = [];
+      state.blkCursor = 0;
       state.blkPool = trueShuffle(state.blkPool);
       renderBlocks();
       syncBlocks();
+    });
+
+    // Tray-level click-to-end, drag-drop-to-end, and full keyboard cursor control
+    $("blkTray").addEventListener("click", (e) => {
+      if (e.target === $("blkTray")) {
+        state.blkCursor = state.blkPlaced.length;
+        renderBlocks();
+        $("blkTray").focus();
+      }
+    });
+    $("blkTray").addEventListener("dragover", (e) => {
+      if (!state.blkDrag) return;
+      e.preventDefault();
+      $("blkTray").classList.add("drag-over-end");
+    });
+    $("blkTray").addEventListener("dragleave", (e) => {
+      if (e.target === $("blkTray")) $("blkTray").classList.remove("drag-over-end");
+    });
+    $("blkTray").addEventListener("drop", (e) => {
+      if (!state.blkDrag) return;
+      e.preventDefault();
+      $("blkTray").classList.remove("drag-over-end");
+      const drag = state.blkDrag;
+      state.blkDrag = null;
+      if (drag.source === "tray") {
+        moveBlockTo(drag.fromIdx, state.blkPlaced.length);
+      } else if (drag.source === "pool") {
+        const b = state.blkPool.find((x) => x.id === drag.poolId);
+        if (b) {
+          state.blkCursor = state.blkPlaced.length;
+          insertBlockAtCursor(b);
+        }
+      }
+      $("blkTray").focus();
+    });
+    $("blkTray").addEventListener("keydown", (e) => {
+      if (state.edMode !== "blocks") return;
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runCode(e.shiftKey ? "run" : "submit"); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undoBlockAction(); return; }
+      if (e.key === "ArrowLeft") { e.preventDefault(); state.blkCursor = Math.max(0, state.blkCursor - 1); renderBlocks(); return; }
+      if (e.key === "ArrowRight") { e.preventDefault(); state.blkCursor = Math.min(state.blkPlaced.length, state.blkCursor + 1); renderBlocks(); return; }
+      if (e.key === "Home") { e.preventDefault(); state.blkCursor = 0; renderBlocks(); return; }
+      if (e.key === "End") { e.preventDefault(); state.blkCursor = state.blkPlaced.length; renderBlocks(); return; }
+      if (e.key === "Backspace") { e.preventDefault(); if (state.blkCursor > 0) removeBlockAt(state.blkCursor - 1); return; }
+      if (e.key === "Delete") { e.preventDefault(); if (state.blkCursor < state.blkPlaced.length) removeBlockAt(state.blkCursor); return; }
+      if (e.key === "Enter") { e.preventDefault(); insertBlockAtCursor({ nl: true }); return; }
     });
 
     // Theme Cycle (纸白 -> 暖纸 -> 暗夜)
@@ -4305,6 +4651,8 @@
       state.pendingProbSec = 0;
       $("edTa").value = p.starter_code || "";
       state.blkPlaced = [];
+      state.blkCursor = 0;
+      state.blkHistory = [];
       state.blockDrafts[p.id] = [];
       setEdMode("code");
       syncEd();
