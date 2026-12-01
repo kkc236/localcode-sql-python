@@ -6,21 +6,32 @@
 
 ---
 
-## 一键下载安装（Windows 10 / 11，推荐）
+## 一键下载安装（Windows & macOS，推荐）
 
-**无需提前安装 Python，无需安装 .NET，无需管理员权限**，发给任何人双击即可安装使用：
+**无需提前安装 Python，无需安装 .NET / Homebrew / Xcode**，发给任何人即可安装使用：
 
-1. 前往 [**GitHub Releases 最新版本页面**](https://github.com/kkc236/localcode-sql-python/releases/latest)
-2. 下载 **`LocalCode-Setup-v3.3.0-win-x64.exe`**（约 61 MB，标准图形化安装向导，支持一键创建桌面快捷方式、开始菜单及 Windows 标准卸载；升级安装自动保留已有做题进度）
-   - 也提供免安装绿色版 **`LocalCode-Portable-v3.3.0-win-x64.zip`**，解压后双击 `LocalCode.exe` 即可运行。
-3. 双击安装完成后，点击桌面 **`LocalCode 刷题软件`** 图标即刻开始学习！
+前往 [**GitHub Releases 最新版本页面**](https://github.com/kkc236/localcode-sql-python/releases/latest) 下载对应系统的安装包：
+
+### Windows 10 / 11（x64）
+- **`LocalCode-Setup-v3.3.0-win-x64.exe`**（约 61 MB，标准图形化安装向导，免管理员权限，自动创建桌面快捷方式、开始菜单与系统卸载入口；升级自动保留进度）
+- **`LocalCode-Portable-v3.3.0-win-x64.zip`**（约 61 MB，免安装绿色版，解压后双击 `LocalCode.exe` 运行）
+
+### macOS 13+（Apple Silicon M1/M2/M3/M4 & Intel）
+- **`LocalCode-v3.3.0-mac-arm64.dmg`**（Apple Silicon M 系列芯片，原生 Swift + AppKit 双 `WKWebView` 内核 + 内置便携 Python 3.12）
+- **`LocalCode-v3.3.0-mac-x64.dmg`**（Intel 芯片 Mac）
+- **安装方式**：打开 `.dmg` 后把 **`LocalCode.app`** 拖入右侧 **`Applications`** 文件夹即可。
+- **首次打开说明**（开源未公证应用）：若 macOS 提示“无法验证开发者”或“已损坏”，请右键 `LocalCode.app` → 点「打开」；若仍被 Gatekeeper 拦截，在「终端」执行一次：
+  ```bash
+  xattr -cr /Applications/LocalCode.app
+  ```
+  之后即可正常双击启动！你的刷题进度与自定义巩固题安全存储在 `~/Library/Application Support/LocalCode/`，升级替换 `.app` 不会丢失任何记录。
 
 ---
 
 ## 核心特性
 
-- **真·单窗口双内核桌面端（自带 ChatGPT 分屏）**：
-  - 原生 `.NET 9` + 双 Edge WebView2 架构，左侧学习舱直连 `127.0.0.1` 自动绕过本地代理，右侧内置真实 Edge 浏览器并持久化保存 ChatGPT / DeepSeek / Gemini / Kimi / Claude 登录态、上次对话 URL 与分屏宽度；
+- **真·单窗口双内核桌面端（Windows + macOS 完整复刻，自带 ChatGPT 分屏）**：
+  - Windows 版基于 `.NET 9` + 双 Edge WebView2，macOS 版基于原生 Swift AppKit + 双 `WKWebView`；左侧学习舱直连 `127.0.0.1` 自动绕过本地代理，右侧内置真实浏览器并持久化保存 ChatGPT / DeepSeek / Gemini / Kimi / Claude 登录态、OAuth 弹窗登录、上次对话 URL 与分屏宽度；
   - 支持「复制提问上下文」「复制报错问 AI」一键带题提问。
 - **沉浸式纸墨风编辑器 & 智能 SQL 积木辅助**：
   - 提供 **纸白 / 暖纸护眼 / 静谧暗夜** 三套低疲劳主题；
@@ -66,11 +77,18 @@ cd localcode-sql-python
 python server.py
 ```
 
-### 方式 B：自行打包 Windows 免依赖安装程序（需 Windows + .NET 9 SDK）
-```powershell
-powershell -ExecutionPolicy Bypass -File .\installer\build_installer.ps1 -Version 3.3.0
-```
-打包产物会输出至 `release/LocalCode-Setup-v3.3.0-win-x64.exe` 与 `release/LocalCode-Portable-v3.3.0-win-x64.zip`。
+### 方式 B：自行打包 Windows / macOS 免依赖安装程序
+- **Windows**（需 Windows + .NET 9 SDK）：
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\installer\build_installer.ps1 -Version 3.3.0
+  ```
+- **macOS**（需 macOS 13+ + Xcode Command Line Tools）：
+  ```bash
+  chmod +x installer/build_mac_dmg.sh
+  ./installer/build_mac_dmg.sh 3.3.0 arm64   # Apple Silicon (M1-M4)
+  ./installer/build_mac_dmg.sh 3.3.0 x64     # Intel Mac
+  ```
+打包产物会输出至 `release/` 目录。
 
 ---
 
@@ -78,12 +96,15 @@ powershell -ExecutionPolicy Bypass -File .\installer\build_installer.ps1 -Versio
 
 ```text
 localcode-sql-python/
-├── server.py                  # 零依赖后端服务（SQLite/Python 判题、专注评分、MD 规范、沙箱验题导入）
+├── server.py                  # 零依赖后端服务（SQLite/Python 判题、专注评分、MD 规范、沙箱验题导入、DATA_DIR 隔离）
 ├── index.html                 # 极简纸墨风单页前端（总览 / Every Step Counts / PPT / 练习舱 / 巩固工坊）
 ├── problems.json              # 10 天课程元数据与 38 道内置自动判题题库
 ├── problem_specs/             # 48 份单题与整课专属阐述 Markdown（供 GPT 精准出巩固题）
-├── desktop/LocalCodeDesktop/  # .NET 9 + 双 Edge WebView2 单窗口原生桌面端源码
-├── installer/                 # Windows 原生图形化安装程序（LocalCode-Setup.exe）源码与打包脚本
+├── desktop/
+│   ├── LocalCodeDesktop/      # Windows 原生 .NET 9 + 双 Edge WebView2 单窗口桌面端源码
+│   └── LocalCodeMac/          # macOS 原生 Swift + AppKit + 双 WKWebView 单窗口桌面端源码
+├── installer/                 # Windows Setup.exe 与 macOS .dmg 打包源码与脚本
+├── .github/workflows/         # GitHub Actions macOS 云端自动编译、实机自检与发布流水线
 ├── docs/                      # 3 篇系统教材 + GPT 巩固出题总规范手册
 ├── slides/                    # 10 天可编辑 .pptx 课件及生成脚本
 ├── slides_cache/              # 预渲染的 75 页高清幻灯片
