@@ -993,15 +993,39 @@
       flex: 1;
       display: none;
       flex-direction: column;
-      padding: 16px 18px;
-      gap: 14px;
+      padding: 7px 10px 8px;
+      gap: 7px;
       background: var(--bg-gutter);
       overflow-y: auto;
     }
     .block-assist.active { display: flex; }
+    .blk-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      min-height: 22px;
+      flex-wrap: wrap;
+    }
+    .blk-toolbar .btn { height: 22px; padding: 0 6px; font-size: 11px; }
+    .blk-help-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1px solid var(--border-strong);
+      color: var(--ink-3);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      cursor: help;
+      flex-shrink: 0;
+    }
+    .blk-help-dot:hover { color: var(--ink); border-color: var(--ink-3); background: var(--bg-surface); }
     .tray {
-      min-height: 84px;
-      padding: 12px 12px 14px;
+      min-height: 44px;
+      padding: 6px 8px;
       border-radius: var(--r-sm);
       background: var(--bg-surface);
       border: 1px dashed var(--border-strong);
@@ -1009,7 +1033,7 @@
       flex-wrap: wrap;
       align-items: center;
       align-content: flex-start;
-      gap: 6px 2px;
+      gap: 4px 1px;
       outline: none;
       cursor: text;
       transition: border-color 140ms, box-shadow 140ms;
@@ -1018,10 +1042,10 @@
     .tray:focus { border-color: var(--tok-kw); box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12); }
     .tray.drag-over-end { border-color: var(--tok-kw); background: var(--bg-subtle); }
     .chip {
-      padding: 4px 10px;
+      padding: 2.5px 8px;
       border-radius: 5px;
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       background: var(--bg-surface);
       border: 1px solid var(--border-strong);
@@ -1032,15 +1056,15 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
     }
     .chip:hover { background: var(--bg-hover); }
     .chip.kw { color: var(--tok-kw); }
     .chip.val { color: var(--tok-str); }
-    .chip.nl-chip { padding: 3px 6px; font-size: 11px; color: var(--ink-3); border-style: dashed; background: var(--bg-subtle); }
+    .chip.nl-chip { padding: 2px 5px; font-size: 10.5px; color: var(--ink-3); border-style: dashed; background: var(--bg-subtle); }
     .chip.used { opacity: 0.28; pointer-events: none; }
-    .chip.placed { padding: 4px 5px 4px 9px; cursor: grab; }
-    .chip.placed.quick-del { padding: 4px 10px; cursor: pointer; }
+    .chip.placed { padding: 2.5px 4px 2.5px 8px; cursor: grab; }
+    .chip.placed.quick-del { padding: 2.5px 8px; cursor: pointer; }
     .chip.placed:active { cursor: grabbing; }
     .chip.placed.dragging { opacity: 0.35; }
     .chip.placed.drop-before::before,
@@ -1054,16 +1078,16 @@
       background: var(--tok-kw);
       pointer-events: none;
     }
-    .chip.placed.drop-before::before { left: -5px; }
-    .chip.placed.drop-after::after { right: -5px; }
+    .chip.placed.drop-before::before { left: -4px; }
+    .chip.placed.drop-after::after { right: -4px; }
     .chip-x {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       border: none;
       border-radius: 3px;
       background: transparent;
       color: var(--ink-3);
-      font-size: 12px;
+      font-size: 11px;
       line-height: 1;
       padding: 0;
       display: inline-grid;
@@ -1075,8 +1099,8 @@
     .chip.placed:hover .chip-x { opacity: 0.9; }
     .chip-x:hover { background: var(--err-bg); color: var(--err); opacity: 1 !important; }
     .blk-slot {
-      width: 11px;
-      height: 24px;
+      width: 9px;
+      height: 20px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -1087,15 +1111,15 @@
     .blk-slot::after {
       content: "";
       width: 2px;
-      height: 16px;
+      height: 14px;
       border-radius: 2px;
       background: transparent;
       transition: background 110ms;
     }
     .blk-slot:hover::after { background: var(--border-strong); }
     .blk-slot.active-caret::after {
-      width: 2.5px;
-      height: 21px;
+      width: 2px;
+      height: 18px;
       background: var(--tok-kw);
       animation: blkBlink 1.05s ease-in-out infinite;
     }
@@ -1833,27 +1857,27 @@
           </div>
 
           <div class="block-assist" id="blockAssist">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span id="blkHintText" style="font-size:12px; color:var(--ink-2);">点空隙或 ←/→ 移光标中插 · 点词块移除并原地替换 · 拖拽调序</span>
+            <div class="blk-toolbar">
+              <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                <span class="blk-help-dot" id="blkHelpDot" title="点空隙或 ←/→ 移光标中插 · 点词块移除并原地替换 · 拖拽调序 · Ctrl+Z 撤销">?</span>
                 <span class="blk-cursor-pill" id="blkCursorPill">
-                  <span id="blkCursorTxt">中间插入中</span>
-                  <button type="button" id="btnBlkEnd" style="border:none; background:transparent; color:var(--tok-kw); font-weight:700; cursor:pointer; padding:0; font-size:11px;">回末尾 →</button>
+                  <span id="blkCursorTxt">中间插入</span>
+                  <button type="button" id="btnBlkEnd" style="border:none; background:transparent; color:var(--tok-kw); font-weight:700; cursor:pointer; padding:0; font-size:10.5px;">末尾→</button>
                 </span>
               </div>
-              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                <label style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:var(--ink-2); cursor:pointer; user-select:none; padding:0 4px;" title="默认关闭（单击已放词块直接移除）；开启后单击词块只移动光标，需点 × / 右键 / Backspace 移除">
-                  <input type="checkbox" id="chkBlkSafeDel" />
+              <div style="display:flex; align-items:center; gap:3px; flex-wrap:wrap;">
+                <label style="display:inline-flex; align-items:center; gap:3px; font-size:11px; color:var(--ink-2); cursor:pointer; user-select:none; padding:0 4px;" title="默认关闭（单击已放词块直接移除）；开启后单击词块只移动光标，需点 × / 右键 / Backspace 移除">
+                  <input type="checkbox" id="chkBlkSafeDel" style="margin:0; width:12px; height:12px;" />
                   防误删
                 </label>
-                <button class="btn btn-ghost" id="btnBlkShuffle" style="height:24px; font-size:11.5px;">重新打乱</button>
-                <button class="btn btn-ghost" id="btnBlkNl" style="height:24px; font-size:11.5px;">换行</button>
-                <button class="btn btn-ghost" id="btnBlkUndo" style="height:24px; font-size:11.5px;" title="撤销上一步操作 (Ctrl+Z)">撤销</button>
-                <button class="btn btn-ghost" id="btnBlkClr" style="height:24px; font-size:11.5px;">清空</button>
+                <button class="btn btn-ghost" id="btnBlkShuffle">打乱</button>
+                <button class="btn btn-ghost" id="btnBlkNl">换行</button>
+                <button class="btn btn-ghost" id="btnBlkUndo" title="撤销上一步操作 (Ctrl+Z)">撤销</button>
+                <button class="btn btn-ghost" id="btnBlkClr">清空</button>
               </div>
             </div>
             <div class="tray" id="blkTray" tabindex="0" aria-label="SQL 积木编辑区（支持光标定位、方向键、Backspace 与拖拽排序）"></div>
-            <div id="blkPool" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            <div id="blkPool" style="display:flex; flex-wrap:wrap; gap:5px;"></div>
           </div>
 
           <div class="editor-foot">
@@ -3636,8 +3660,8 @@
       pill.classList.toggle("show", inMiddle);
       if (inMiddle) {
         $("blkCursorTxt").textContent = state.blkCursor === 0
-          ? "光标在最开头"
-          : `光标在第 ${state.blkCursor} 块后`;
+          ? "开头"
+          : `第${state.blkCursor}块后`;
       }
     }
 
@@ -3646,17 +3670,17 @@
       updateBlkCursorPill();
       const safeDel = Boolean(state.blkSafeDelete);
       if ($("chkBlkSafeDel")) $("chkBlkSafeDel").checked = safeDel;
-      if ($("blkHintText")) {
-        $("blkHintText").textContent = safeDel
-          ? "防误删已开：点词块左右/空隙移光标 · 点 × / 右键 / Backspace 移除 · 拖拽调序"
-          : "点空隙或 ←/→ 移光标中插 · 点词块移除并原地替换 · 拖拽调序";
+      if ($("blkHelpDot")) {
+        $("blkHelpDot").title = safeDel
+          ? "防误删已开：点词块左右/空隙移光标 · 点 × / 右键 / Backspace 移除 · 拖拽调序 · Ctrl+Z 撤销"
+          : "点空隙或 ←/→ 移光标中插 · 点词块移除并原地替换 · 拖拽调序 · Ctrl+Z 撤销";
       }
       const used = new Set(state.blkPlaced.filter((x) => !x.nl).map((x) => x.id));
       const tray = $("blkTray");
 
       if (!state.blkPlaced.length) {
         tray.classList.remove("filled");
-        tray.innerHTML = `<span class="blk-slot active-caret" data-slot="0"></span><span style="font-size:12.5px; color:var(--ink-3); pointer-events:none;">点击下方词块（或直接拖入此处）开始拼接 SQL</span>`;
+        tray.innerHTML = `<span class="blk-slot active-caret" data-slot="0"></span><span style="font-size:11.5px; color:var(--ink-3); pointer-events:none;">点击下方词块（或直接拖入此处）开始拼接 SQL</span>`;
       } else {
         tray.classList.add("filled");
         let html = "";
