@@ -1040,6 +1040,7 @@
     .chip.nl-chip { padding: 3px 6px; font-size: 11px; color: var(--ink-3); border-style: dashed; background: var(--bg-subtle); }
     .chip.used { opacity: 0.28; pointer-events: none; }
     .chip.placed { padding: 4px 5px 4px 9px; cursor: grab; }
+    .chip.placed.quick-del { padding: 4px 10px; cursor: pointer; }
     .chip.placed:active { cursor: grabbing; }
     .chip.placed.dragging { opacity: 0.35; }
     .chip.placed.drop-before::before,
@@ -1074,7 +1075,7 @@
     .chip.placed:hover .chip-x { opacity: 0.9; }
     .chip-x:hover { background: var(--err-bg); color: var(--err); opacity: 1 !important; }
     .blk-slot {
-      width: 8px;
+      width: 11px;
       height: 24px;
       display: inline-flex;
       align-items: center;
@@ -1834,13 +1835,17 @@
           <div class="block-assist" id="blockAssist">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
               <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span style="font-size:12px; color:var(--ink-2);">点词块左右/空隙移光标插入 · 拖拽调序 · 点 × 或 Backspace 删</span>
+                <span id="blkHintText" style="font-size:12px; color:var(--ink-2);">点空隙或 ←/→ 移光标中插 · 点词块移除并原地替换 · 拖拽调序</span>
                 <span class="blk-cursor-pill" id="blkCursorPill">
                   <span id="blkCursorTxt">中间插入中</span>
                   <button type="button" id="btnBlkEnd" style="border:none; background:transparent; color:var(--tok-kw); font-weight:700; cursor:pointer; padding:0; font-size:11px;">回末尾 →</button>
                 </span>
               </div>
-              <div style="display:flex; gap:6px;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <label style="display:inline-flex; align-items:center; gap:4px; font-size:11.5px; color:var(--ink-2); cursor:pointer; user-select:none; padding:0 4px;" title="默认关闭（单击已放词块直接移除）；开启后单击词块只移动光标，需点 × / 右键 / Backspace 移除">
+                  <input type="checkbox" id="chkBlkSafeDel" />
+                  防误删
+                </label>
                 <button class="btn btn-ghost" id="btnBlkShuffle" style="height:24px; font-size:11.5px;">重新打乱</button>
                 <button class="btn btn-ghost" id="btnBlkNl" style="height:24px; font-size:11.5px;">换行</button>
                 <button class="btn btn-ghost" id="btnBlkUndo" style="height:24px; font-size:11.5px;" title="撤销上一步操作 (Ctrl+Z)">撤销</button>
@@ -2021,6 +2026,7 @@
       blkCursor: 0,
       blkHistory: [],
       blkDrag: null,
+      blkSafeDelete: localStorage.getItem("lc3_blk_safe_del") === "1",
       lastJudge: null,
       aiProvider: localStorage.getItem("lc3_ai_provider") || "chatgpt",
       aiCustomUrl: localStorage.getItem("lc3_ai_custom_url") || "",
@@ -3577,11 +3583,15 @@
       syncBlocks();
     }
 
-    function removeBlockAt(idx) {
+    function removeBlockAt(idx, parkCursorAtSpot = false) {
       if (idx < 0 || idx >= state.blkPlaced.length) return;
       pushBlkHistory();
       state.blkPlaced.splice(idx, 1);
-      if (state.blkCursor > idx) state.blkCursor -= 1;
+      if (parkCursorAtSpot) {
+        state.blkCursor = idx;
+      } else if (state.blkCursor > idx) {
+        state.blkCursor -= 1;
+      }
       clampBlkCursor();
       renderBlocks();
       syncBlocks();
@@ -3634,6 +3644,13 @@
     function renderBlocks() {
       clampBlkCursor();
       updateBlkCursorPill();
+      const safeDel = Boolean(state.blkSafeDelete);
+      if ($("chkBlkSafeDel")) $("chkBlkSafeDel").checked = safeDel;
+      if ($("blkHintText")) {
+        $("blkHintText").textContent = safeDel
+          ? "防误删已开：点词块左右/空隙移光标 · 点 × / 右键 / Backspace 移除 · 拖拽调序"
+          : "点空隙或 ←/→ 移光标中插 · 点词块移除并原地替换 · 拖拽调序";
+      }
       const used = new Set(state.blkPlaced.filter((x) => !x.nl).map((x) => x.id));
       const tray = $("blkTray");
 
@@ -3656,10 +3673,16 @@
             html += `<span class="blk-slot ${isCaretHere ? "active-caret" : ""}" data-slot="${idx}" title="点击将光标移至此处"></span>`;
           }
 
+          const xBtn = safeDel ? `<button type="button" class="chip-x" data-rm="${idx}" title="移除">×</button>` : "";
+          const qCls = safeDel ? "" : " quick-del";
           if (it.nl) {
-            html += `<span class="chip placed nl-chip" draggable="true" data-idx="${idx}" title="手动换行（可拖拽或点 × 移除）"><span class="chip-txt">↵</span><button type="button" class="chip-x" data-rm="${idx}" title="移除换行">×</button></span><div style="flex-basis:100%; height:0;"></div>`;
+            const nlTip = safeDel ? "手动换行（可拖拽或点 × 移除）" : "手动换行（单击移除，或拖拽调序）";
+            html += `<span class="chip placed nl-chip${qCls}" draggable="true" data-idx="${idx}" title="${nlTip}"><span class="chip-txt">↵</span>${xBtn}</span><div style="flex-basis:100%; height:0;"></div>`;
           } else {
-            html += `<span class="chip placed ${it.kind}" draggable="true" data-idx="${idx}" title="点击左/右侧移动插入光标 · 拖拽可调整顺序 · 右键或点 × 移除"><span class="chip-txt">${esc(it.text)}</span><button type="button" class="chip-x" data-rm="${idx}" title="移除该词块">×</button></span>`;
+            const cTip = safeDel
+              ? "点击左/右侧移动插入光标 · 拖拽可调整顺序 · 右键或点 × 移除"
+              : "单击直接移除（光标停在原位方便替换）· 拖拽可调整顺序 · 点两侧空隙移光标";
+            html += `<span class="chip placed ${it.kind}${qCls}" draggable="true" data-idx="${idx}" title="${cTip}"><span class="chip-txt">${esc(it.text)}</span>${xBtn}</span>`;
           }
         });
         html += `<span class="blk-slot ${state.blkCursor === state.blkPlaced.length ? "active-caret" : ""}" data-slot="${state.blkPlaced.length}" title="点击将光标移至末尾"></span>`;
@@ -3675,21 +3698,26 @@
           });
         });
 
-        // 2. Remove button click -> zero-accident removal
+        // 2. Remove button click (when safe-delete is enabled)
         tray.querySelectorAll("[data-rm]").forEach((el) => {
           el.addEventListener("click", (e) => {
             e.stopPropagation();
-            removeBlockAt(Number(el.dataset.rm));
+            removeBlockAt(Number(el.dataset.rm), false);
             tray.focus();
           });
         });
 
-        // 3. Placed chip click (left/right half moves caret!) + right-click remove + Drag & Drop reorder
+        // 3. Placed chip click (quick-remove by default; move-cursor when safe-delete is ON) + right-click + Drag & Drop
         tray.querySelectorAll(".chip.placed").forEach((el) => {
           const idx = Number(el.dataset.idx);
           el.addEventListener("click", (e) => {
             if (e.target.closest("[data-rm]")) return;
             e.stopPropagation();
+            if (!state.blkSafeDelete) {
+              removeBlockAt(idx, true);
+              tray.focus();
+              return;
+            }
             const r = el.getBoundingClientRect();
             const isLeft = (e.clientX - r.left) < (r.width / 2);
             state.blkCursor = isLeft ? idx : idx + 1;
@@ -4537,6 +4565,13 @@
     $("btnFontSm").addEventListener("click", () => { state.fontSize = Math.max(12, state.fontSize - 1); applyFont(); });
     $("btnFontLg").addEventListener("click", () => { state.fontSize = Math.min(20, state.fontSize + 1); applyFont(); });
     document.querySelectorAll("[data-edmode]").forEach((b) => b.addEventListener("click", () => setEdMode(b.dataset.edmode)));
+    $("chkBlkSafeDel").checked = state.blkSafeDelete;
+    $("chkBlkSafeDel").addEventListener("change", (e) => {
+      state.blkSafeDelete = Boolean(e.target.checked);
+      localStorage.setItem("lc3_blk_safe_del", state.blkSafeDelete ? "1" : "0");
+      renderBlocks();
+      toast(state.blkSafeDelete ? "已开启积木防误删（点词块移光标，点 × 或右键移除）" : "已关闭防误删（单击词块直接移除并原地定位光标）");
+    });
     $("btnBlkShuffle").addEventListener("click", () => {
       state.blkPool = trueShuffle(state.blkPool);
       renderBlocks();
